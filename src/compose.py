@@ -41,7 +41,9 @@ def parse_args(argv=None):
 def main(passdir='./output/passes', out='./output/sagrada-sumi-cosmos.png'):
     import cv2
     import numpy as np
-    from common import H, P, S, W, blur, fbm, screen, sstep, vnoise, warp
+    from common import H, P, S, W, blur, check_passes, fbm, screen, sstep, vnoise, warp
+
+    check_passes(passdir)
     import p_bottom
     import p_building
     import p_calligraphy
@@ -119,8 +121,16 @@ def main(passdir='./output/passes', out='./output/sagrada-sumi-cosmos.png'):
     print('wrote', out, img.shape)
 
 
-if __name__ == '__main__':
-    args = parse_args()
+def cli(argv=None):
+    args = parse_args(argv)
     if args.scale is not None:
         os.environ['SUMI_S'] = str(args.scale)
-    main(args.passdir, args.out)
+    try:
+        main(args.passdir, args.out)
+    except FileNotFoundError as err:
+        print(f"error: {err}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    cli()

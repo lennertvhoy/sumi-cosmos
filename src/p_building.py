@@ -38,6 +38,7 @@ def soft_quant(x, levels, soft, offset_noise):
 
 
 def build(passdir):
+    check_passes(passdir)
     rng = np.random.default_rng(41)
     light, alpha = load_pass('light', passdir)
     nrm, _ = load_pass('normal', passdir)
@@ -189,7 +190,11 @@ def build(passdir):
 if __name__ == '__main__':
     passdir = sys.argv[1] if len(sys.argv) > 1 else os.path.join('.', 'output', 'passes')
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join('.', 'output', 'prev_building.png')
-    d = build(passdir)
+    try:
+        d = build(passdir)
+    except FileNotFoundError as err:
+        print(f"error: {err}", file=sys.stderr)
+        sys.exit(1)
     Lt = np.full((H, W), 0.03, np.float32)
     Lt = Lt * (1 - d['A']) + d['Lt_b'] * d['A']
     Lt = Lt * (1 - d['ink'] * 0.95)

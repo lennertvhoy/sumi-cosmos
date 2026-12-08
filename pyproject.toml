@@ -19,5 +19,22 @@ dependencies = [
     "scipy>=1.10",
 ]
 
+# Note: the README quickstart uses `pip install -r requirements.txt` and runs `python3 src/<script>.py`.
+# Installing via `pip install .` also installs the pipeline modules from `src/` and the `sumi-compose` CLI.
+[project.scripts]
+sumi-compose = "compose:cli"
+
 [tool.setuptools]
-py-modules = []
+package-dir = {"" = "src"}
+py-modules = [
+    "common",
+    "compose",
+    "facade",
+    "p_bottom",
+    "p_building",
+    "p_calligraphy",
+    "p_cosmos",
+    "p_crowns",
+    "p_top",
+    "p_towers",
+]

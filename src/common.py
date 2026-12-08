@@ -132,11 +132,25 @@ def screen(base, add):
     return 1 - (1 - base) * (1 - np.clip(add, 0, 1))
 
 
+REQUIRED_PASSES = ('light', 'normal', 'depth', 'ao', 'id', 'oid')
+STAGE1_HINT = "Run Stage 1 first: blender -b -P src/facade.py -- ./output/passes 1.0"
+
+
+def check_passes(passdir):
+    missing = [name + '.png' for name in REQUIRED_PASSES if not os.path.isfile(os.path.join(passdir, name + '.png'))]
+    if missing:
+        raise FileNotFoundError(
+            f"Missing Stage 1 Blender render pass(es) in {passdir!r}: {', '.join(missing)}.\n{STAGE1_HINT}"
+        )
+
+
 def load_pass(name, passdir):
     p = os.path.join(passdir, name + '.png')
+    if not os.path.isfile(p):
+        raise FileNotFoundError(f"Missing Stage 1 Blender render pass {p!r}.\n{STAGE1_HINT}")
     im = cv2.imread(p, cv2.IMREAD_UNCHANGED)
     if im is None:
-        raise FileNotFoundError(p)
+        raise FileNotFoundError(f"Failed to read Stage 1 Blender render pass {p!r}.\n{STAGE1_HINT}")
     im = im.astype(np.float32) / (65535.0 if im.dtype == np.uint16 else 255.0)
     if im.shape[:2] != (H, W):
         im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)

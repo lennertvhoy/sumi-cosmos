@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Render outputs & intermediate passes
+output/
+passes/
+passes_lo/
+prev_*.png
+*.blend1
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor & agent artifacts
+.vscode/
+.idea/
+.opencode/
+.claude/
+.gemini/
+.codex/
+*.swp
+*~
+.DS_Store

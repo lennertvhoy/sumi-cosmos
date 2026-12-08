@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Syntax & CLI Smoke Checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile all Python scripts
+        run: python3 -m py_compile src/*.py
+
+      - name: Verify CLI --help smoke checks (no Blender required)
+        run: |
+          python3 src/compose.py --help
+          python3 src/facade.py --help
+          python3 src/facade.py -- --help
+
+      - name: Verify README asset links exist
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          readme = pathlib.Path("README.md").read_text(encoding="utf-8")
+          refs = set(re.findall(r'(?:src|href)="(assets/[^"]+)"', readme))
+          refs.update(re.findall(r'\((assets/[^)]+)\)', readme))
+          if not refs:
+              print("ERROR: No assets/ references found in README.md", file=sys.stderr)
+              sys.exit(1)
+          missing = [r for r in sorted(refs) if not pathlib.Path(r).is_file()]
+          if missing:
+              print("ERROR: Missing README assets:", missing, file=sys.stderr)
+              sys.exit(1)
+          print(f"Verified {len(refs)} README asset reference(s):", sorted(refs))
+          PY

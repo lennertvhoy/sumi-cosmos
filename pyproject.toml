@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sumi-cosmos"
+version = "0.1.0"
+description = "Procedural Sagrada Familia x Sumi-e generative ink painting pipeline using headless Blender, Cairo, NumPy, SciPy, and OpenCV."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Lennert Van Hoyweghen" },
+]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "pycairo>=1.24",
+    "scipy>=1.10",
+]
+
+[tool.setuptools]
+py-modules = []

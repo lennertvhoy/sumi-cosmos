@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="sumi-cosmos emblem">
+  <rect width="64" height="64" rx="12" fill="#111110"/>
+  <circle cx="32" cy="24" r="14" fill="none" stroke="#d9a441" stroke-width="1.6" stroke-opacity="0.85"/>
+  <circle cx="32" cy="24" r="8" fill="none" stroke="#edeae2" stroke-width="1.1" stroke-opacity="0.7"/>
+  <polygon points="32,12 43,30 21,30" fill="none" stroke="#edeae2" stroke-width="1.2"/>
+  <path d="M32 34 L36 52 L28 52 Z" fill="none" stroke="#d9a441" stroke-width="1.5"/>
+  <rect x="44" y="44" width="10" height="10" rx="1.5" fill="#c73424"/>
+</svg>

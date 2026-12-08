@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer</title>
+  <meta name="description" content="Interactive visual pass explorer and 4K lightbox gallery for sumi-cosmos: Blender 3D Sagrada Familia relief passes transformed into Japanese sumi-e ink, Kepler Platonic solids, Metatron's Cube, and molten gold.">
+  <meta name="author" content="Lennert Van Hoyweghen">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://lennertvhoy.github.io/sumi-cosmos/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer">
+  <meta property="og:description" content="Scrub between Stage 1 Blender 3D relief passes, Stage 2 procedural sumi-e ink &amp; sacred geometry layers, and the Stage 3 4K composition.">
+  <meta property="og:url" content="https://lennertvhoy.github.io/sumi-cosmos/">
+  <meta property="og:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer">
+  <meta name="twitter:description" content="Procedural Sagrada Familia × Sumi-e generative ink pipeline — interactive pass comparator &amp; 4K macro lightbox.">
+  <meta name="twitter:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("lvh-theme");
+        var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+        var theme = saved === "light" || saved === "dark" ? saved : (prefersLight ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f0f0e;
+      --bg-tinted: #151513;
+      --surface: #191917;
+      --surface-hover: #22211e;
+      --ink: #edeae2;
+      --ink-muted: #a6a095;
+      --ink-subtle: #78736a;
+      --border: #2a2925;
+      --border-strong: #3e3c36;
+      --accent: #d9a441;
+      --accent-ink: #141310;
+      --accent-soft: rgba(217, 164, 65, 0.14);
+      --vermilion: #c73424;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f4ef;
+      --bg-tinted: #eeebe2;
+      --surface: #ffffff;
+      --surface-hover: #faf8f2;
+      --ink: #181715;
+      --ink-muted: #58544b;
+      --ink-subtle: #787368;
+      --border: #dcd7cc;
+      --border-strong: #bfb7a5;
+      --accent: #9d6310;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(157, 99, 16, 0.11);
+      --vermilion: #b22b1d;
+      --shadow: 0 18px 46px rgba(24, 23, 21, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      background: var(--bg-tinted);
+      border: 1px solid var(--border);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.5rem 0.9rem;
+      font-weight: 600;
+      z-index: 200;
+    }
+    .skip-link:focus { left: 1rem; top: 1rem; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 3.75rem;
+      flex-wrap: wrap;
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-seal {
+      display: inline-grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 5px;
+      background: var(--vermilion);
+      color: #fbf7ee;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    .top-nav a { text-decoration: none; transition: color 0.15s ease; }
+    .top-nav a:hover { color: var(--accent); }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .theme-toggle:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .theme-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 2.75rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero h1 {
+      margin: 0 0 0.85rem;
+      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      max-width: 24ch;
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--ink-muted);
+      font-size: 1.03rem;
+    }
+
+    .hero-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.3rem;
+    }
+
+    .spec-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+
+    /* Sections */
+    .section {
+      padding: 2.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section--tinted { background: var(--bg-tinted); }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-index {
+      margin: 0 0 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-hint {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Comparator Studio */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 470px) minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comp-frame {
+      position: relative;
+      width: min(100%, calc(76vh * 1200 / 2133), 460px);
+      margin: 0 auto;
+      aspect-ratio: 1200 / 2133;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #0b0b0c;
+      box-shadow: var(--shadow);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+
+    .comp-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .comp-layer img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .comp-after {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .comp-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(217, 164, 65, 0.75);
+      cursor: ew-resize;
+      z-index: 10;
+    }
+
+    .comp-handle::before {
+      content: "⟨ ⟩";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: #141310;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .comp-handle:focus-visible::before {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .comp-badge {
+      position: absolute;
+      top: 0.75rem;
+      padding: 0.28rem 0.58rem;
+      border-radius: 5px;
+      background: rgba(15, 15, 14, 0.82);
+      border: 1px solid rgba(237, 234, 226, 0.16);
+      color: #edeae2;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      z-index: 8;
+      backdrop-filter: blur(6px);
+    }
+
+    .comp-badge--left { left: 0.75rem; }
+    .comp-badge--right { right: 0.75rem; }
+
+    .comp-split-pill {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 15, 14, 0.82);
+      border: 1px solid rgba(217, 164, 65, 0.45);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    /* Controls Panel */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+
+    .panel-label {
+      margin: 0 0 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill-btn {
+      padding: 0.42rem 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-tinted);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .pair-grid { grid-template-columns: 1fr; }
+    }
+
+    .meta-card {
+      background: var(--bg-tinted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .meta-stage {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .meta-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .meta-caption {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .meta-modules {
+      margin-top: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-action:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .btn-action--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .btn-action--primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+    /* 4-Stage Pipeline Cards */
+    .stage-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .stage-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .stage-cards { grid-template-columns: 1fr; }
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .stage-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+
+    .stage-thumb-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: #0b0b0c;
+      aspect-ratio: 1200 / 2133;
+      max-height: 360px;
+      overflow: hidden;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .stage-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .stage-thumb-btn:hover img { transform: scale(1.025); }
+
+    .stage-body {
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+
+    .stage-body h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.3;
+    }
+
+    .stage-body p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+
+    .stage-card-foot {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    /* High-Res Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      grid-column: span 6;
+    }
+
+    .gallery-card--hero {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: minmax(220px, 340px) 1fr;
+    }
+
+    @media (max-width: 780px) {
+      .gallery-card, .gallery-card--hero {
+        grid-column: span 12;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gallery-media-btn {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 240px;
+      padding: 0;
+      border: 0;
+      background: #0b0b0c;
+      cursor: zoom-in;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gallery-media-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .gallery-media-btn:hover img { transform: scale(1.02); }
+
+    .zoom-chip {
+      position: absolute;
+      right: 0.7rem;
+      bottom: 0.7rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 5px;
+      background: rgba(15, 15, 14, 0.82);
+      border: 1px solid rgba(237, 234, 226, 0.2);
+      color: #edeae2;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .gallery-body {
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .gallery-body h3 { margin: 0; font-size: 1.08rem; }
+    .gallery-body p { margin: 0; color: var(--ink-muted); font-size: 0.9rem; }
+
+    /* Footer */
+    .site-footer {
+      padding: 2rem 0 2.5rem;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      color: #edeae2;
+    }
+
+    .lightbox[hidden] { display: none; }
+
+    .lb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .lb-bar-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .lb-counter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #d9a441;
+    }
+
+    .lb-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .lb-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .lb-btn {
+      padding: 0.36rem 0.68rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #edeae2;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .lb-btn:hover { border-color: #d9a441; color: #d9a441; }
+
+    .lb-stage {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      min-height: 0;
+    }
+
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      cursor: zoom-in;
+      transition: transform 0.16s ease-out;
+      transform-origin: center center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .lb-stage.is-zoomed img {
+      cursor: grab;
+      transition: none;
+    }
+
+    .lb-stage.is-zoomed img:active { cursor: grabbing; }
+
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 15, 14, 0.78);
+      color: #edeae2;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      z-index: 5;
+    }
+    .lb-nav:hover { border-color: #d9a441; color: #d9a441; }
+    .lb-nav--prev { left: 1rem; }
+    .lb-nav--next { right: 1rem; }
+
+    .lb-foot {
+      padding: 0.7rem 1.1rem 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #b4aea3;
+    }
+
+    .lb-stage-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #d9a441;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to explorer</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-seal" aria-hidden="true">印</span>
+        <span>sumi-cosmos</span>
+        <span class="brand-sub">/ Pass Explorer</span>
+      </a>
+
+      <nav class="top-nav" aria-label="Primary">
+        <a href="https://lennertvhoy.github.io/">Workshop Hub</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/">Almanac</a>
+        <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Repo</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme" aria-pressed="false">
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span class="theme-label">Paper</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="container">
+        <p class="eyebrow">Procedural Generative Art · Stage 1 → Stage 3 Visual Breakdown</p>
+        <h1>From headless Blender 3D relief to sumi-e ink, Kepler polyhedra &amp; molten gold.</h1>
+        <p class="hero-lead">
+          Every pixel in <code>sumi-cosmos</code> is synthesized deterministically from code: Stage 1 renders six 16-bit orthographic Blender passes of a Nativity-inspired facade; Stage 2 paints wet-on-wet ink washes, Sobel dry-brush calligraphy, Metatron's Cube, and Kepler's nested Platonic solids; Stage 3 unifies paper fibre, molten gold glow, and a carved vermilion <em>hanko</em> seal.
+        </p>
+        <div class="hero-specs">
+          <span class="spec-pill">2304 × 4096 master (--scale 2.0)</span>
+          <span class="spec-pill">Blender 5 Cycles + PyCairo + NumPy</span>
+          <span class="spec-pill">Drag slider or press ← / → to compare passes</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparator-section" class="section section--tinted" aria-labelledby="comparator-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-index">01 / INTERACTIVE PASS COMPARATOR</p>
+            <h2 id="comparator-heading" class="section-title">Before &amp; After Render Pass Slider</h2>
+          </div>
+          <p class="section-hint">Select any two pipeline stages, then drag the gold divider or focus it and use <code>←</code> / <code>→</code>.</p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="comp-frame" id="comp-stage">
+            <div class="comp-layer comp-before">
+              <img id="comp-img-before" src="assets/passes/01-structural-relief.webp" alt="01 · 3D Structural Relief" width="1200" height="2133">
+            </div>
+            <div class="comp-layer comp-after" id="comp-after-layer">
+              <img id="comp-img-after" src="assets/passes/04-final-composition.webp" alt="04 · Final Sumi-Cosmos Composition" width="1200" height="2133">
+            </div>
+
+            <span class="comp-badge comp-badge--left" id="comp-badge-left">BEFORE · 01 · Relief</span>
+            <span class="comp-badge comp-badge--right" id="comp-badge-right">AFTER · 04 · Final</span>
+            <span class="comp-split-pill" id="comp-split-readout" aria-live="polite">50%</span>
+
+            <div
+              id="comp-handle"
+              class="comp-handle"
+              role="slider"
+              tabindex="0"
+              aria-label="Before and after render pass comparison split"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+            ></div>
+          </div>
+
+          <div class="controls-stack">
+            <div class="panel">
+              <p class="panel-label">Quick Pipeline Transitions</p>
+              <div class="btn-row">
+                <button type="button" class="pill-btn" data-preset="0-3" aria-pressed="true">01 Relief → 04 Final</button>
+                <button type="button" class="pill-btn" data-preset="0-1" aria-pressed="false">01 Relief → 02 Ink &amp; Cosmos</button>
+                <button type="button" class="pill-btn" data-preset="1-2" aria-pressed="false">02 Ink → 03 Celestial Gold</button>
+                <button type="button" class="pill-btn" data-preset="2-3" aria-pressed="false">03 Celestial → 04 Final</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="pair-grid">
+                <div>
+                  <p class="panel-label">Left Layer (Before)</p>
+                  <div class="btn-row">
+                    <button type="button" class="pill-btn" data-select-left="0" aria-pressed="true">01 Relief</button>
+                    <button type="button" class="pill-btn" data-select-left="1" aria-pressed="false">02 Ink</button>
+                    <button type="button" class="pill-btn" data-select-left="2" aria-pressed="false">03 Gold</button>
+                    <button type="button" class="pill-btn" data-select-left="3" aria-pressed="false">04 Final</button>
+                  </div>
+                </div>
+                <div>
+                  <p class="panel-label">Right Layer (After)</p>
+                  <div class="btn-row">
+                    <button type="button" class="pill-btn" data-select-right="0" aria-pressed="false">01 Relief</button>
+                    <button type="button" class="pill-btn" data-select-right="1" aria-pressed="false">02 Ink</button>
+                    <button type="button" class="pill-btn" data-select-right="2" aria-pressed="false">03 Gold</button>
+                    <button type="button" class="pill-btn" data-select-right="3" aria-pressed="true">04 Final</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair-grid">
+              <article class="meta-card" id="meta-before">
+                <span class="meta-stage">Stage 1</span>
+                <h3 class="meta-title">01 · 3D Structural Relief</h3>
+                <p class="meta-caption"></p>
+                <div class="meta-modules"></div>
+              </article>
+              <article class="meta-card" id="meta-after">
+                <span class="meta-stage">Stage 3</span>
+                <h3 class="meta-title">04 · Final Sumi-Cosmos Composition</h3>
+                <p class="meta-caption"></p>
+                <div class="meta-modules"></div>
+              </article>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="comp-swap" class="btn-action">⇄ Swap Left / Right</button>
+              <button type="button" id="comp-zoom-left" class="btn-action">Inspect Left in Lightbox</button>
+              <button type="button" id="comp-zoom-right" class="btn-action btn-action--primary">Inspect Right in Lightbox</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stages" class="section" aria-labelledby="stages-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-index">02 / STAGE BREAKDOWN</p>
+            <h2 id="stages-heading" class="section-title">Four-pass synthesis progression</h2>
+          </div>
+          <p class="section-hint">Click any frame to open fullscreen zoom, or load it directly into the comparator.</p>
+        </div>
+
+        <div class="stage-cards">
+          <article class="stage-card">
+            <button type="button" class="stage-thumb-btn" data-lightbox-index="3" aria-label="Zoom 01 3D Structural Relief">
+              <img src="assets/passes/01-structural-relief.webp" alt="Stage 1 Blender 3D relief pass" loading="lazy" width="1200" height="2133">
+            </button>
+            <div class="stage-body">
+              <span class="meta-stage">Stage 1 · Blender Cycles</span>
+              <h3>01 · Structural Relief</h3>
+              <p>Five parabolic slotted spires, melted-wax Nativity heightfield, teardrop drips, and cypress rendered in 16-bit orthographic RGBA passes.</p>
+              <div class="stage-card-foot">
+                <button type="button" class="pill-btn" data-load-pass="0">Load in Slider</button>
+                <button type="button" class="pill-btn" data-lightbox-index="3">Zoom</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <button type="button" class="stage-thumb-btn" data-lightbox-index="4" aria-label="Zoom 02 Sumi-e Ink and Cosmic Wash">
+              <img src="assets/passes/02-sumi-ink-cosmos.webp" alt="Stage 2a sumi-e ink and cosmic wash pass" loading="lazy" width="1200" height="2133">
+            </button>
+            <div class="stage-body">
+              <span class="meta-stage">Stage 2a · Ink &amp; Wash</span>
+              <h3>02 · Sumi-e Ink &amp; Cosmos</h3>
+              <p>Cauliflower blooms, S-curve clouds, splattered stars, twin galaxies, Sobel dry-brush outlines, and axe-cut <em>cun</em> facade shading.</p>
+              <div class="stage-card-foot">
+                <button type="button" class="pill-btn" data-load-pass="1">Load in Slider</button>
+                <button type="button" class="pill-btn" data-lightbox-index="4">Zoom</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <button type="button" class="stage-thumb-btn" data-lightbox-index="5" aria-label="Zoom 03 Celestial Geometry and Gold Leaf">
+              <img src="assets/passes/03-gold-leaf-celestial.webp" alt="Stage 2b celestial geometry and molten gold pass" loading="lazy" width="1200" height="2133">
+            </button>
+            <div class="stage-body">
+              <span class="meta-stage">Stage 2b · Sacred Geometry</span>
+              <h3>03 · Celestial &amp; Gold Leaf</h3>
+              <p>Hyperboloid spire lattices, Kepler's nested Platonic crowns, Metatron's Cube, spline rubble arms, and the molten gold singularity.</p>
+              <div class="stage-card-foot">
+                <button type="button" class="pill-btn" data-load-pass="2">Load in Slider</button>
+                <button type="button" class="pill-btn" data-lightbox-index="5">Zoom</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="stage-card">
+            <button type="button" class="stage-thumb-btn" data-lightbox-index="0" aria-label="Zoom 04 Final Composition">
+              <img src="assets/passes/04-final-composition.webp" alt="Stage 3 final sumi-cosmos composition" loading="lazy" width="1200" height="2133">
+            </button>
+            <div class="stage-body">
+              <span class="meta-stage">Stage 3 · Compositor</span>
+              <h3>04 · Final Composition</h3>
+              <p>Bilateral mirror symmetry, anisotropic paper fibre, warm parchment-to-blue-black ink grading, gold glow, and asymmetric vermilion seal.</p>
+              <div class="stage-card-foot">
+                <button type="button" class="pill-btn" data-load-pass="3">Load in Slider</button>
+                <button type="button" class="pill-btn" data-lightbox-index="0">Zoom 4K</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section section--tinted" aria-labelledby="gallery-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-index">03 / LIGHTBOX MACRO GALLERY</p>
+            <h2 id="gallery-heading" class="section-title">Native 4K Artwork &amp; Macro Studies</h2>
+          </div>
+          <p class="section-hint">Click any image for fullscreen zoom (wheel or click to magnify, drag to pan, <code>←</code>/<code>→</code>/<code>Esc</code>).</p>
+        </div>
+
+        <div class="gallery-grid">
+          <article class="gallery-card gallery-card--hero">
+            <button type="button" class="gallery-media-btn" data-lightbox-index="0" aria-label="Open full 4K Sagrada Sumi Cosmos in lightbox">
+              <img src="assets/passes/04-final-composition.webp" alt="Sagrada Sumi Cosmos full 2304x4096 artwork" loading="lazy" width="1200" height="2133">
+              <span class="zoom-chip">4K · 2304×4096 ↗</span>
+            </button>
+            <div class="gallery-body">
+              <span class="meta-stage">Master Composition · --scale 2.0</span>
+              <h3>Sagrada Sumi Cosmos — Full 4K Vertical</h3>
+              <p>
+                Rendered deterministically from six 16-bit Blender relief passes and seven Python procedural brushwork and geometry modules. Open in the lightbox to inspect the subtle <em>washi</em> fibre texture, wet tide lines along the facade, and the blue-black ink ramp.
+              </p>
+              <div class="action-row">
+                <button type="button" class="btn-action btn-action--primary" data-lightbox-index="0">Open 4K Lightbox</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button type="button" class="gallery-media-btn" data-lightbox-index="1" aria-label="Open Sacred Geometry macro study in lightbox">
+              <img src="assets/passes/05-detail-sacred-geometry.webp" alt="Detail crop — Metatron's Cube, armillary rings, golden spirals, and Kepler Platonic crowns" loading="lazy" width="1200" height="900">
+              <span class="zoom-chip">1600×1200 ↗</span>
+            </button>
+            <div class="gallery-body">
+              <span class="meta-stage">Macro Study · Upper Crown</span>
+              <h3>Sacred Geometry &amp; Kepler Platonic Crowns</h3>
+              <p>
+                Metatron's Cube (13 circles, 78 chords), 120-tick armillary rings, mirrored logarithmic golden spirals, twin spiral galaxies, and orthographic wireframes of Kepler's dual-inscribed Platonic solids balanced vertex-down on each spire tip.
+              </p>
+            </div>
+          </article>
+
+          <article class="gallery-card">
+            <button type="button" class="gallery-media-btn" data-lightbox-index="2" aria-label="Open Facade Calligraphy and Gold Singularity macro study in lightbox">
+              <img src="assets/passes/06-detail-facade-singularity.webp" alt="Detail crop — Nativity facade calligraphy, molten gold singularity, and vermilion hanko seal" loading="lazy" width="1200" height="900">
+              <span class="zoom-chip">1600×1200 ↗</span>
+            </button>
+            <div class="gallery-body">
+              <span class="meta-stage">Macro Study · Lower Third</span>
+              <h3>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</h3>
+              <p>
+                Wet banded washes and Sobel-driven dry-brush archivolts dissolving into half-finished rubble cradled by twin spline ink-spray arms, a 4-spike molten gold singularity, and the painting's sole asymmetric mark: the reverse-carved vermilion <em>hanko</em> seal.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><code>sumi-cosmos</code> · MIT License · Lennert Van Hoyweghen</span>
+      <div class="footer-links">
+        <a href="https://lennertvhoy.github.io/">Workshop Hub</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/">Almanac</a>
+        <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Source</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+    <div class="lb-bar">
+      <div class="lb-bar-meta">
+        <span class="lb-counter" id="lb-counter">1 / 6</span>
+        <h2 class="lb-title" id="lb-title">Image Title</h2>
+      </div>
+      <div class="lb-controls">
+        <button type="button" class="lb-btn" id="lb-zoom-out" aria-label="Zoom out">−</button>
+        <span class="lb-counter" id="lb-zoom-readout">100%</span>
+        <button type="button" class="lb-btn" id="lb-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="lb-btn" id="lb-zoom-reset">Fit</button>
+        <button type="button" class="lb-btn" id="lb-close" aria-label="Close lightbox (Escape)">Esc ✕</button>
+      </div>
+    </div>
+
+    <div class="lb-stage" id="lb-stage">
+      <button type="button" class="lb-nav lb-nav--prev" id="lb-prev" aria-label="Previous image (Left Arrow)">‹</button>
+      <img id="lb-image" src="assets/sagrada-sumi-cosmos.webp" alt="">
+      <button type="button" class="lb-nav lb-nav--next" id="lb-next" aria-label="Next image (Right Arrow)">›</button>
+    </div>
+
+    <div class="lb-foot">
+      <div>
+        <span class="lb-stage-tag" id="lb-meta-stage"></span>
+        <span id="lb-caption"></span>
+      </div>
+      <span>Click image or scroll to zoom · Drag when zoomed · ← / → navigate · Esc close</span>
+    </div>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

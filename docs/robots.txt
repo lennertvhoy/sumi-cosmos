@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lennertvhoy.github.io/sumi-cosmos/sitemap.xml

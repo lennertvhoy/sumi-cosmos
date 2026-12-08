@@ -14,6 +14,10 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
   <em>Full 4K vertical composition (2304 × 4096, rendered at <code>--scale 2.0</code>). Click the image to inspect at native resolution.</em>
 </p>
 
+<p align="center">
+  <a href="https://lennertvhoy.github.io/sumi-cosmos/"><strong>Interactive Pass Explorer &amp; 4K Lightbox</strong></a> · <a href="https://lennertvhoy.github.io/">Workshop Hub</a>
+</p>
+
 ---
 
 ## Detail Studies
@@ -37,6 +41,53 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
       <strong>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</strong>
       <br />
       <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code> — Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended molten gold singularity, and the painting's only asymmetric element: a reverse-carved vermilion <em>hanko</em> seal.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Visual Pass Breakdown
+
+Scrub interactively between all four stages in the [**Visual Pass Explorer &amp; Lightbox**](https://lennertvhoy.github.io/sumi-cosmos/) (also featured on [**lennertvhoy.github.io**](https://lennertvhoy.github.io/)).
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <a href="assets/passes/01-structural-relief.webp">
+        <img src="assets/passes/01-structural-relief.webp" alt="Pass 01 — Stage 1 Blender 3D structural relief" width="100%" />
+      </a>
+      <br />
+      <strong>01 · Structural Relief</strong>
+      <br />
+      <sub><code>src/facade.py</code> — 16-bit Cycles orthographic passes (light, normal, depth, AO, IDs).</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="assets/passes/02-sumi-ink-cosmos.webp">
+        <img src="assets/passes/02-sumi-ink-cosmos.webp" alt="Pass 02 — Stage 2a sumi-e ink and cosmic wash" width="100%" />
+      </a>
+      <br />
+      <strong>02 · Ink &amp; Cosmos</strong>
+      <br />
+      <sub><code>p_cosmos.py</code> + <code>p_building.py</code> + <code>p_calligraphy.py</code> — wet blooms, S-clouds, dry-brush archivolts.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="assets/passes/03-gold-leaf-celestial.webp">
+        <img src="assets/passes/03-gold-leaf-celestial.webp" alt="Pass 03 — Stage 2b celestial geometry and molten gold" width="100%" />
+      </a>
+      <br />
+      <strong>03 · Celestial &amp; Gold</strong>
+      <br />
+      <sub><code>p_towers.py</code> + <code>p_crowns.py</code> + <code>p_top.py</code> + <code>p_bottom.py</code> — Kepler solids, Metatron's Cube, gold singularity.</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="assets/passes/04-final-composition.webp">
+        <img src="assets/passes/04-final-composition.webp" alt="Pass 04 — Stage 3 final sumi-cosmos composition" width="100%" />
+      </a>
+      <br />
+      <strong>04 · Final Composition</strong>
+      <br />
+      <sub><code>src/compose.py</code> — bilateral symmetry, paper fibre, warm-ink ramp, vermilion seal.</sub>
     </td>
   </tr>
 </table>

@@ -10,8 +10,8 @@ venv/
 
 # Render outputs & intermediate passes
 output/
-passes/
-passes_lo/
+/passes/
+/passes_lo/
 prev_*.png
 *.blend1
 

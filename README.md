@@ -15,7 +15,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
 </p>
 
 <p align="center">
-  <a href="https://lennertvhoy.github.io/sumi-cosmos/"><strong>Interactive Pass Explorer &amp; 4K Lightbox</strong></a> · <a href="https://lennertvhoy.github.io/">Workshop Hub</a>
+  <a href="https://lennertvhoy.github.io/sumi-cosmos/"><strong>Interactive Pass Explorer &amp; 4K Lightbox</strong></a> · <a href="https://lennertvhoy.github.io/">Open Engineering Workshop</a> · <a href="https://lennertvhoy.github.io/Lenny_Guides/">Lenny Guides — Builder's Almanac</a>
 </p>
 
 ---
@@ -49,7 +49,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
 
 ## Visual Pass Breakdown
 
-Scrub interactively between all four stages in the [**Visual Pass Explorer &amp; Lightbox**](https://lennertvhoy.github.io/sumi-cosmos/) (also featured on [**lennertvhoy.github.io**](https://lennertvhoy.github.io/)).
+Scrub interactively between all four stages in the [**Visual Pass Explorer &amp; Lightbox**](https://lennertvhoy.github.io/sumi-cosmos/) (featured in the [**Open Engineering Workshop**](https://lennertvhoy.github.io/) alongside the [**Builder's Almanac**](https://lennertvhoy.github.io/Lenny_Guides/)).
 
 <table>
   <tr>

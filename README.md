@@ -1,8 +1,8 @@
 # sumi-cosmos
 
-Procedural generative art pipeline that turns a headless Blender 3D architectural relief inspired by the Sagrada Familia Nativity facade into a Japanese *sumi-e* ink-and-cosmos painting — combining wet-on-wet washes, dry-brush *flying white* calligraphy, Kepler's nested Platonic solids, Metatron's Cube, a molten gold singularity, and a hand-carved vermilion *hanko* seal.
+A headless Blender and Python pipeline that transforms a 3D relief inspired by the Sagrada Família's Nativity façade into a 4K procedural *sumi-e* ink painting.
 
-Every pixel is synthesized from code with deterministic seeds: Stage 1 renders six 16-bit orthographic geometry passes in Blender, and Stage 2 paints and composites seven procedural layers in Python (`pycairo`, `NumPy`, `SciPy`, `OpenCV`) up to 4K vertical (`2304 × 4096`). Jump to [Quick start](#quick-start) to render your own or preview individual ink layers without Blender.
+Every pixel is synthesized from code with deterministic seeds: Stage 1 renders six 16-bit orthographic geometry passes in Blender, and Stage 2 paints and composites seven procedural layers in Python (`pycairo`, `NumPy`, `SciPy`, `OpenCV`) up to 4K vertical (`2304 × 4096`). Jump to [Quick start](#quick-start) to render your own or preview individual layers without Blender.
 
 <p align="center">
   <a href="assets/sagrada-sumi-cosmos.webp">
@@ -11,11 +11,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
 </p>
 
 <p align="center">
-  <em>Full 4K vertical composition (2304 × 4096, rendered at <code>--scale 2.0</code>). Click the image to inspect at native resolution.</em>
-</p>
-
-<p align="center">
-  <a href="https://lennertvhoy.github.io/sumi-cosmos/"><strong>Interactive Pass Explorer &amp; 4K Lightbox</strong></a> · <a href="https://lennertvhoy.github.io/">Open Engineering Workshop</a> · <a href="https://lennertvhoy.github.io/Lenny_Guides/">Lenny Guides — Builder's Almanac</a>
+  <em>Full 4K vertical composition (2304 × 4096, rendered at <code>--scale 2.0</code>). Click the image to inspect at native resolution, or open the <a href="https://lennertvhoy.github.io/sumi-cosmos/">interactive pass explorer</a>.</em>
 </p>
 
 ---
@@ -40,7 +36,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
       <br />
       <strong>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</strong>
       <br />
-      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code> — Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended molten gold singularity, and the painting's only asymmetric element: a reverse-carved vermilion <em>hanko</em> seal.</sub>
+      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code> — Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended gold glow, and a procedural vermilion <em>hanko</em> seal.</sub>
     </td>
   </tr>
 </table>
@@ -49,7 +45,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
 
 ## Visual Pass Breakdown
 
-Scrub interactively between all four stages in the [**Visual Pass Explorer &amp; Lightbox**](https://lennertvhoy.github.io/sumi-cosmos/) (featured in the [**Open Engineering Workshop**](https://lennertvhoy.github.io/) alongside the [**Builder's Almanac**](https://lennertvhoy.github.io/Lenny_Guides/)).
+Scrub interactively between all four stages in the [**Visual Pass Explorer**](https://lennertvhoy.github.io/sumi-cosmos/).
 
 <table>
   <tr>
@@ -87,7 +83,7 @@ Scrub interactively between all four stages in the [**Visual Pass Explorer &amp;
       <br />
       <strong>04 · Final Composition</strong>
       <br />
-      <sub><code>src/compose.py</code> — bilateral symmetry, paper fibre, warm-ink ramp, vermilion seal.</sub>
+      <sub><code>src/compose.py</code> — bilateral symmetry, paper fiber, warm-ink ramp, vermilion seal.</sub>
     </td>
   </tr>
 </table>

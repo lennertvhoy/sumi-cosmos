@@ -12,6 +12,63 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+PAPER = (0.945, 0.915, 0.845)
+INK = (0.012, 0.013, 0.020)
+GOLD = (1.0, 0.72, 0.26)
+VERMILION = (0.78, 0.12, 0.08)
+
+
+def mirror_horizontal(a):
+    """Mirror the left half onto the right half for bilateral architectural symmetry."""
+    w = a.shape[1]
+    h = w // 2
+    res = a.copy()
+    res[:, w - h:] = a[:, :h][:, ::-1]
+    return res
+
+
+def grade_sumi_image(Lt, gold=None, thread=None, seal=None, carve=None, fib=None, pig=None, edge=None):
+    """Apply paper fibre, parchment-to-blue-black ink grading, gold screen glow, and vermilion seal."""
+    import numpy as np
+
+    Lt = np.asarray(Lt, dtype=np.float32)
+    h, w = Lt.shape
+    paper = np.array(PAPER, np.float32)
+    ink = np.array(INK, np.float32)
+    gold_col = np.array(GOLD, np.float32)
+    vermilion = np.array(VERMILION, np.float32)
+
+    if fib is not None:
+        t = np.clip((Lt - 0.12) / (0.5 - 0.12), 0.0, 1.0)
+        s = t * t * (3.0 - 2.0 * t)
+        Lt = np.clip(Lt * (0.93 + 0.14 * np.asarray(fib, dtype=np.float32) * s), 0.0, 1.0)
+    else:
+        Lt = np.clip(Lt, 0.0, 1.0)
+
+    rgb = ink[None, None, :] + (paper - ink)[None, None, :] * (Lt[..., None] ** 0.96)
+    rgb[..., 2] += 0.010 * (1.0 - Lt)                       # ink leans blue-black
+
+    if gold is not None:
+        g = np.clip(np.asarray(gold, dtype=np.float32), 0.0, 2.2)
+        core = np.clip(g - 1.0, 0.0, 1.2)
+        rgb = 1.0 - (1.0 - rgb) * (1.0 - gold_col[None, None, :] * np.clip(g, 0.0, 1.0)[..., None])
+        rgb = 1.0 - (1.0 - rgb) * (1.0 - np.array([1.0, 0.95, 0.80], np.float32)[None, None, :] * core[..., None] * 0.9)
+
+    if thread is not None:
+        thr = np.clip(np.asarray(thread, dtype=np.float32), 0.0, 1.0)
+        rgb = 1.0 - (1.0 - rgb) * (1.0 - gold_col[None, None, :] * thr[..., None] * 0.75)
+
+    if seal is not None:
+        seal_a = np.asarray(seal, dtype=np.float32)
+        carve_a = np.zeros((h, w), np.float32) if carve is None else np.asarray(carve, dtype=np.float32)
+        sm = np.clip(seal_a * (1.0 - np.clip(carve_a * 1.3, 0.0, 1.0)), 0.0, 1.0)
+        pig_a = np.ones((h, w), np.float32) if pig is None else np.asarray(pig, dtype=np.float32)
+        edge_a = np.ones((h, w), np.float32) if edge is None else np.asarray(edge, dtype=np.float32)
+        red = vermilion[None, None, :] * (pig_a * edge_a)[..., None]
+        rgb = rgb * (1.0 - sm[..., None]) + red * sm[..., None]
+
+    return np.clip(rgb, 0.0, 1.0).astype(np.float32)
+
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
@@ -52,17 +109,6 @@ def main(passdir='./output/passes', out='./output/sagrada-sumi-cosmos.png'):
     import p_top
     import p_towers
 
-    PAPER = np.array([0.945, 0.915, 0.845], np.float32)
-    INK = np.array([0.012, 0.013, 0.020], np.float32)
-    GOLD = np.array([1.0, 0.72, 0.26], np.float32)
-    VERMILION = np.array([0.78, 0.12, 0.08], np.float32)
-
-    def mirror(a):
-        h = W // 2
-        res = a.copy()
-        res[:, W - h:] = a[:, :h][:, ::-1]
-        return res
-
     Lt, clouds = p_cosmos.build()
     bd = p_building.build(passdir)
     A = bd['A']
@@ -93,29 +139,15 @@ def main(passdir='./output/passes', out='./output/sagrada-sumi-cosmos.png'):
     Lt = screen(Lt, 0.07 * blur(np.clip(ch, 0, 1), 14 * S + 1))             # faint pen glow
     Lt = screen(Lt, 0.82 * bt['spray'] + 0.82 * bt['line'] + 0.26 * bt['wash'])
 
-    Lt = mirror(Lt)
-    gold = mirror(bt['gold']); thread = mirror(bt['thread'])
+    Lt = mirror_horizontal(Lt)
+    gold = mirror_horizontal(bt['gold']); thread = mirror_horizontal(bt['thread'])
 
     # paper fibre shows only where paper is bare (washes, stones, lines)
     fib = 0.5 * vnoise((H, W), H / (2.4 * S), W / (60 * S), 4) + 0.5 * vnoise((H, W), H / (60 * S), W / (2.4 * S), 5)
-    fib = mirror(fib)
-    Lt = np.clip(Lt * (0.93 + 0.14 * fib * sstep(0.12, 0.5, Lt)), 0, 1)
-
-    rgb = INK[None, None, :] + (PAPER - INK)[None, None, :] * (Lt[..., None] ** 0.96)
-    rgb[..., 2] += 0.010 * (1 - Lt)                       # ink leans blue-black
-    # gold: singularity + hair-thin axis thread
-    g = np.clip(gold, 0, 2.2)
-    core = np.clip(g - 1.0, 0, 1.2)
-    rgb = 1 - (1 - rgb) * (1 - GOLD[None, None, :] * np.clip(g, 0, 1)[..., None])
-    rgb = 1 - (1 - rgb) * (1 - np.array([1.0, 0.95, 0.80])[None, None, :] * core[..., None] * 0.9)
-    rgb = 1 - (1 - rgb) * (1 - GOLD[None, None, :] * np.clip(thread, 0, 1)[..., None] * 0.75)
-    # vermilion seal: only asymmetric element
+    fib = mirror_horizontal(fib)
     pig = 0.82 + 0.18 * fbm(cy=60, cx=60, octaves=3, seed=44)
-    sm = np.clip(bt['seal'] * (1 - np.clip(bt['carve'] * 1.3, 0, 1)), 0, 1)
     edge = 0.92 + 0.08 * fbm(cy=300, cx=300, octaves=2, seed=45)
-    red = VERMILION[None, None, :] * (pig * edge)[..., None]
-    rgb = rgb * (1 - sm[..., None]) + red * sm[..., None]
-    img = np.clip(rgb, 0, 1)
+    img = grade_sumi_image(Lt, gold=gold, thread=thread, seal=bt['seal'], carve=bt['carve'], fib=fib, pig=pig, edge=edge)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     cv2.imwrite(out, (img[..., ::-1] * 255 + 0.5).astype(np.uint8))
     print('wrote', out, img.shape)

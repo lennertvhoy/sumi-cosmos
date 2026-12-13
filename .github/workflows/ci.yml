@@ -11,8 +11,9 @@ permissions:
 
 jobs:
   smoke:
-    name: Syntax & CLI Smoke Checks
+    name: Syntax, CLI & Postprocess Regression Checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -27,14 +28,20 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install lightweight regression test dependencies
+        run: python3 -m pip install --no-cache-dir "numpy>=1.24" "Pillow>=10.0"
+
       - name: Compile all Python scripts
-        run: python3 -m py_compile src/*.py
+        run: python3 -B -m py_compile src/*.py tests/*.py
 
       - name: Verify CLI --help smoke checks (no Blender required)
         run: |
-          python3 src/compose.py --help
-          python3 src/facade.py --help
-          python3 src/facade.py -- --help
+          python3 -B src/compose.py --help
+          python3 -B src/facade.py --help
+          python3 -B src/facade.py -- --help
+
+      - name: Run deterministic postprocessing regression tests
+        run: python3 -B -m unittest discover -s tests -v
 
       - name: Verify README asset links exist
         run: |

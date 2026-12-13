@@ -108,6 +108,21 @@
   var rightIndex = 3; // 04-final-composition
   var splitPct = 50;
   var isDragging = false;
+  var downX = 0;
+  var downY = 0;
+  var didDrag = false;
+
+  // Synchronized coordinate inspector state
+  var PASS_FULL_W = 1200;
+  var PASS_FULL_H = 2133;
+  var BUF_W = 600;
+  var BUF_H = 1066;
+  var PATCH_SIZE = 28; // 28x28 source px -> 112x112 loupe (4x)
+  var inspectU = 0.5;
+  var inspectV = 0.78;
+  var inspectLocked = false;
+  var inspectRaf = 0;
+  var passBuffers = [null, null, null, null];
 
   // Lightbox state
   var lbIndex = 0;
@@ -222,6 +237,253 @@
       var active = Number(pair[0]) === leftIndex && Number(pair[1]) === rightIndex;
       presetBtns[k].setAttribute("aria-pressed", active ? "true" : "false");
     }
+
+    scheduleInspect();
+  }
+
+  // ---- Synchronized Coordinate Inspector & Adjacent-Pass Delta ----
+  function toHex(r, g, b) {
+    function h(n) {
+      var s = clamp(Math.round(n), 0, 255).toString(16);
+      return s.length < 2 ? "0" + s : s;
+    }
+    return "#" + h(r) + h(g) + h(b);
+  }
+
+  function updateLockButton() {
+    var btn = $("insp-lock-btn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", inspectLocked ? "true" : "false");
+      btn.textContent = inspectLocked ? "Pin: Locked (Click to Unlock)" : "Pin: Live Hover";
+    }
+    var reticle = $("comp-reticle");
+    if (reticle) {
+      reticle.classList.toggle("is-locked", inspectLocked);
+    }
+  }
+
+  function setInspectCoord(u, v) {
+    inspectU = clamp(u, 0, 1);
+    inspectV = clamp(v, 0, 1);
+    scheduleInspect();
+  }
+
+  function scheduleInspect() {
+    if (inspectRaf) return;
+    inspectRaf = window.requestAnimationFrame(function () {
+      inspectRaf = 0;
+      renderInspector();
+    });
+  }
+
+  function computePatchDelta(dataA, dataB) {
+    if (!dataA || !dataB || dataA.length !== dataB.length || !dataA.length) return null;
+    var sum = 0;
+    var pxCount = dataA.length / 4;
+    for (var i = 0; i < dataA.length; i += 4) {
+      sum += Math.abs(dataA[i] - dataB[i]) + Math.abs(dataA[i + 1] - dataB[i + 1]) + Math.abs(dataA[i + 2] - dataB[i + 2]);
+    }
+    var meanAbs = sum / (3 * pxCount);
+    var mid = Math.floor(pxCount / 2) * 4;
+    var centerAbs =
+      (Math.abs(dataA[mid] - dataB[mid]) +
+        Math.abs(dataA[mid + 1] - dataB[mid + 1]) +
+        Math.abs(dataA[mid + 2] - dataB[mid + 2])) /
+      3;
+    return {
+      meanAbs: meanAbs,
+      pct: (100 * meanAbs) / 255,
+      centerAbs: centerAbs
+    };
+  }
+
+  function updateDeltaRow(barId, valId, delta) {
+    var bar = $(barId);
+    var val = $(valId);
+    if (!delta) {
+      if (bar) bar.style.width = "0%";
+      if (val) val.textContent = "—";
+      return;
+    }
+    // Scale bar visually so 0..128 ΔRGB spans 0..100% (high-contrast stages saturate nicely).
+    var barPct = clamp((delta.meanAbs / 128) * 100, 1, 100);
+    if (bar) bar.style.width = barPct.toFixed(1) + "%";
+    if (val) {
+      val.textContent = "Δ " + delta.meanAbs.toFixed(1) + " (" + delta.pct.toFixed(1) + "%) · px " + delta.centerAbs.toFixed(0);
+    }
+  }
+
+  function renderInspector() {
+    var reticle = $("comp-reticle");
+    if (reticle) {
+      reticle.style.left = (inspectU * 100).toFixed(2) + "%";
+      reticle.style.top = (inspectV * 100).toFixed(2) + "%";
+    }
+
+    var fullX = Math.round(inspectU * (PASS_FULL_W - 1));
+    var fullY = Math.round(inspectV * (PASS_FULL_H - 1));
+    var coordsEl = $("insp-coords");
+    if (coordsEl) {
+      coordsEl.textContent =
+        "x=" + fullX + ", y=" + fullY + " (" + (inspectU * 100).toFixed(1) + "%, " + (inspectV * 100).toFixed(1) + "%)";
+    }
+
+    var pairLabel = $("delta-pair-label");
+    if (pairLabel) {
+      pairLabel.textContent = "Active (" + PASSES[leftIndex].id + " → " + PASSES[rightIndex].id + ")";
+    }
+
+    var half = Math.floor(PATCH_SIZE / 2);
+    var sx = clamp(Math.round(inspectU * (BUF_W - 1)) - half, 0, BUF_W - PATCH_SIZE);
+    var sy = clamp(Math.round(inspectV * (BUF_H - 1)) - half, 0, BUF_H - PATCH_SIZE);
+    var patches = [null, null, null, null];
+    var anyUnreadable = false;
+    var readyCount = 0;
+
+    for (var i = 0; i < PASSES.length; i++) {
+      var card = document.querySelector('[data-loupe-card="' + i + '"]');
+      var roleEl = $("loupe-role-" + i);
+      var isL = i === leftIndex;
+      var isR = i === rightIndex;
+      if (card) card.classList.toggle("is-active", isL || isR);
+      if (roleEl) {
+        if (isL && isR) roleEl.textContent = "L/R";
+        else if (isL) roleEl.textContent = "BEFORE";
+        else if (isR) roleEl.textContent = "AFTER";
+        else roleEl.textContent = "";
+      }
+
+      var buf = passBuffers[i];
+      var loupe = $("loupe-canvas-" + i);
+      var swatch = $("loupe-swatch-" + i);
+      var rgbEl = $("loupe-rgb-" + i);
+
+      if (!buf || !buf.ready) {
+        if (rgbEl) rgbEl.textContent = "loading…";
+        continue;
+      }
+      readyCount++;
+
+      if (loupe) {
+        var lctx = loupe.getContext("2d");
+        if (lctx) {
+          lctx.imageSmoothingEnabled = false;
+          lctx.clearRect(0, 0, loupe.width, loupe.height);
+          lctx.drawImage(buf.canvas, sx, sy, PATCH_SIZE, PATCH_SIZE, 0, 0, loupe.width, loupe.height);
+          // Draw hairline center pixel reticle
+          var midX = Math.floor(loupe.width / 2) + 0.5;
+          var midY = Math.floor(loupe.height / 2) + 0.5;
+          lctx.strokeStyle = "rgba(217, 164, 65, 0.85)";
+          lctx.lineWidth = 1;
+          lctx.beginPath();
+          lctx.moveTo(midX, 0);
+          lctx.lineTo(midX, loupe.height);
+          lctx.moveTo(0, midY);
+          lctx.lineTo(loupe.width, midY);
+          lctx.stroke();
+        }
+      }
+
+      if (buf.readable) {
+        try {
+          var imgData = buf.ctx.getImageData(sx, sy, PATCH_SIZE, PATCH_SIZE).data;
+          patches[i] = imgData;
+          var centerIdx = (half * PATCH_SIZE + half) * 4;
+          var r = imgData[centerIdx];
+          var g = imgData[centerIdx + 1];
+          var b = imgData[centerIdx + 2];
+          var hex = toHex(r, g, b);
+          if (swatch) swatch.style.background = hex;
+          if (rgbEl) rgbEl.textContent = r + "," + g + "," + b + " " + hex;
+        } catch (err) {
+          buf.readable = false;
+          anyUnreadable = true;
+        }
+      } else {
+        anyUnreadable = true;
+      }
+
+      if (!buf.readable && rgbEl) {
+        rgbEl.textContent = "crop only";
+      }
+    }
+
+    updateDeltaRow("delta-bar-01", "delta-val-01", computePatchDelta(patches[0], patches[1]));
+    updateDeltaRow("delta-bar-12", "delta-val-12", computePatchDelta(patches[1], patches[2]));
+    updateDeltaRow("delta-bar-23", "delta-val-23", computePatchDelta(patches[2], patches[3]));
+    updateDeltaRow("delta-bar-pair", "delta-val-pair", computePatchDelta(patches[leftIndex], patches[rightIndex]));
+
+    var statusEl = $("insp-status");
+    if (statusEl) {
+      if (anyUnreadable) {
+        statusEl.textContent =
+          "Magnified 4× crops active; serve over HTTP/GitHub Pages for offscreen pixel |ΔRGB| readback.";
+      } else if (readyCount < PASSES.length) {
+        statusEl.textContent = "Loading aligned pass buffers (" + readyCount + "/" + PASSES.length + ")…";
+      } else {
+        statusEl.textContent =
+          "4× synchronized loupes · 28×28 patch mean |ΔRGB| (0–255) & center pixel Δ · click image to pin/re-pin.";
+      }
+    }
+  }
+
+  function initInspector() {
+    if (!$("inspector-panel")) return;
+    updateLockButton();
+
+    for (var i = 0; i < PASSES.length; i++) {
+      (function (idx) {
+        var img = new Image();
+        img.decoding = "async";
+        img.onload = function () {
+          var c = document.createElement("canvas");
+          c.width = BUF_W;
+          c.height = BUF_H;
+          var ctx = c.getContext("2d", { willReadFrequently: true });
+          var readable = false;
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, BUF_W, BUF_H);
+            try {
+              ctx.getImageData(0, 0, 1, 1);
+              readable = true;
+            } catch (err) {
+              readable = false;
+            }
+          }
+          passBuffers[idx] = {
+            img: img,
+            canvas: c,
+            ctx: ctx,
+            width: BUF_W,
+            height: BUF_H,
+            ready: true,
+            readable: readable
+          };
+          scheduleInspect();
+        };
+        img.src = PASSES[idx].src;
+      })(i);
+    }
+
+    var lockBtn = $("insp-lock-btn");
+    if (lockBtn) {
+      lockBtn.addEventListener("click", function () {
+        inspectLocked = !inspectLocked;
+        updateLockButton();
+      });
+    }
+
+    var landmarks = document.querySelectorAll("[data-landmark]");
+    for (var k = 0; k < landmarks.length; k++) {
+      landmarks[k].addEventListener("click", function () {
+        var parts = this.getAttribute("data-landmark").split(",");
+        inspectLocked = true;
+        updateLockButton();
+        setInspectCoord(Number(parts[0]), Number(parts[1]));
+      });
+    }
+
+    scheduleInspect();
   }
 
   function initComparator() {
@@ -236,24 +498,60 @@
       applySplit(pct);
     }
 
+    function pointerToUV(clientX, clientY) {
+      var rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return {
+        u: clamp((clientX - rect.left) / rect.width, 0, 1),
+        v: clamp((clientY - rect.top) / rect.height, 0, 1)
+      };
+    }
+
     stage.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       isDragging = true;
+      didDrag = false;
+      downX = e.clientX;
+      downY = e.clientY;
       stage.setPointerCapture(e.pointerId);
-      updateFromPointer(e.clientX);
+      if (e.target === handle) {
+        didDrag = true;
+        updateFromPointer(e.clientX);
+      }
     });
 
     stage.addEventListener("pointermove", function (e) {
-      if (!isDragging) return;
-      updateFromPointer(e.clientX);
+      if (isDragging) {
+        if (!didDrag && Math.hypot(e.clientX - downX, e.clientY - downY) > 4) {
+          didDrag = true;
+        }
+        if (didDrag) {
+          updateFromPointer(e.clientX);
+          return;
+        }
+      }
+      if (!inspectLocked) {
+        var uv = pointerToUV(e.clientX, e.clientY);
+        if (uv) setInspectCoord(uv.u, uv.v);
+      }
     });
 
     function stopDrag(e) {
       if (!isDragging) return;
+      var wasClick = !didDrag;
       isDragging = false;
+      didDrag = false;
       try {
         stage.releasePointerCapture(e.pointerId);
       } catch (err) {}
+      if (wasClick) {
+        var uv = pointerToUV(e.clientX, e.clientY);
+        if (uv) {
+          inspectLocked = true;
+          updateLockButton();
+          setInspectCoord(uv.u, uv.v);
+        }
+      }
     }
 
     stage.addEventListener("pointerup", stopDrag);
@@ -556,6 +854,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     initComparator();
+    initInspector();
     initLightbox();
   });
 })();

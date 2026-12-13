@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-paB+SfRbo/qZzJkflsHdo1iencXnXoGVd+CN3sDNlAU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-paB+SfRbo/qZzJkflsHdo1iencXnXoGVd+CN3sDNlAU='; default-src ; media-src 'self''self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer</title>
+  <title>sumi-cosmos: Visual Pass Breakdown &amp; Lightbox Explorer</title>
   <meta name="description" content="Interactive visual pass explorer and 4K lightbox gallery for sumi-cosmos: Blender 3D Sagrada Familia relief passes transformed into Japanese sumi-e ink, Kepler Platonic solids, Metatron's Cube, and molten gold.">
   <meta name="author" content="Lennert Van Hoyweghen">
   <meta name="color-scheme" content="dark light">
@@ -12,7 +12,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer">
+  <meta property="og:title" content="sumi-cosmos: Visual Pass Breakdown &amp; Lightbox Explorer">
   <meta property="og:description" content="Scrub between Stage 1 Blender 3D relief passes, Stage 2 procedural sumi-e ink &amp; sacred geometry layers, and the Stage 3 4K composition.">
   <meta property="og:url" content="https://lennertvhoy.github.io/sumi-cosmos/">
   <meta property="og:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="sumi-cosmos — Visual Pass Breakdown &amp; Lightbox Explorer">
-  <meta name="twitter:description" content="Procedural Sagrada Familia × Sumi-e generative ink pipeline — interactive pass comparator &amp; 4K macro lightbox.">
+  <meta name="twitter:title" content="sumi-cosmos: Visual Pass Breakdown &amp; Lightbox Explorer">
+  <meta name="twitter:description" content="Procedural Sagrada Familia and Sumi-e generative ink pipeline: interactive pass comparator and 4K macro lightbox.">
   <meta name="twitter:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
 
   <script type="application/ld+json">
@@ -267,6 +267,123 @@
       border-radius: 999px;
       background: var(--surface);
     }
+
+    /* Audio Walkthrough */
+    .audio-guide {
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 0.85rem;
+      max-width: 780px;
+    }
+    .audio-guide-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .audio-guide-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .audio-guide-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .audio-guide-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .audio-guide audio {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-sm);
+    }
+    .audio-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .audio-chapters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .audio-ch-btn {
+      padding: 0.38rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-tinted);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .audio-ch-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .audio-ch-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .audio-ch-time {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      margin-right: 0.4rem;
+      opacity: 0.85;
+    }
+    .audio-transcript {
+      border-top: 1px solid var(--border);
+      padding-top: 0.7rem;
+    }
+    .audio-transcript summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .audio-transcript summary::-webkit-details-marker { display: none; }
+    .audio-transcript summary:hover { color: var(--accent); }
+    .audio-transcript-body {
+      margin-top: 0.75rem;
+      display: grid;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+    .audio-transcript-body h3 {
+      margin: 0 0 0.25rem;
+      font-size: 0.86rem;
+      color: var(--ink);
+      font-family: var(--font-mono);
+    }
+    .audio-transcript-body p { margin: 0; }
 
     /* Sections */
     .section {
@@ -1444,7 +1561,7 @@
   <a class="skip-link" href="#main">Skip to explorer</a>
 
 <!-- lvh-ecosystem-bar:start -->
-<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="tools">
+<nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="none">
   <div class="lvh-eco-inner">
     <div class="lvh-eco-left">
       <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
@@ -1452,12 +1569,11 @@
         <span class="lvh-eco-home-full">lennertvhoy</span>
         <span class="lvh-eco-home-short">Home</span>
       </a>
-      <span class="lvh-eco-sep" aria-hidden="true">/</span><a class="lvh-eco-crumb" href="https://lennertvhoy.github.io/#tools" aria-current="page">Tools</a>
     </div>
     <ul class="lvh-eco-links">
       <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/Lenny_Guides/">Guides</a></li>
       <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a></li>
-      <li><a class="lvh-eco-link is-active" href="https://lennertvhoy.github.io/#tools" aria-current="page">Tools</a></li>
+      <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/#tools">Tools</a></li>
     </ul>
     <details class="lvh-eco-menu">
       <summary class="lvh-eco-trigger"><span>All sections</span><span class="lvh-eco-caret" aria-hidden="true">&#9662;</span></summary>
@@ -1469,7 +1585,7 @@
         <div class="lvh-eco-grid">
           <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Guides</span><span class="lvh-eco-meta">EN &amp; NL</span></span><span class="lvh-eco-card-desc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
           <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Interactive Labs</span><span class="lvh-eco-meta">4 Tools</span></span><span class="lvh-eco-card-desc">4 browser-native engineering simulators</span></a>
-          <a class="lvh-eco-card is-active" href="https://lennertvhoy.github.io/#tools" aria-current="page"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Tools</span><span class="lvh-eco-here">Here</span></span><span class="lvh-eco-card-desc">Open-source templates, utilities &amp; StatePort</span></a>
+          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Tools</span><span class="lvh-eco-meta">Open Source</span></span><span class="lvh-eco-card-desc">Open-source templates, utilities &amp; StatePort</span></a>
         </div>
         <div class="lvh-eco-shortcuts">
           <span class="lvh-eco-shortcuts-label">Quick links:</span>
@@ -1490,7 +1606,7 @@
       </a>
 
       <nav class="top-nav" aria-label="Primary">
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">All 7 Labs</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a>
         <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">Pipeline Notes</a>
         <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Repo</a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme" aria-pressed="false">
@@ -1511,9 +1627,49 @@
         </p>
         <div class="hero-specs">
           <span class="spec-pill">2304 × 4096 master (--scale 2.0)</span>
-          <span class="spec-pill">Blender 5 Cycles + PyCairo + NumPy</span>
+          <span class="spec-pill">Blender 3.6+ / 4.x Cycles + PyCairo + NumPy</span>
           <span class="spec-pill">Drag slider or press ← / → to compare passes</span>
         </div>
+
+        <section class="audio-guide" id="audio-guide" aria-label="Audio walkthrough">
+          <div class="audio-guide-head">
+            <span class="audio-guide-title">Audio Walkthrough <span class="audio-guide-badge">2:37 · 3 chapters</span></span>
+            <span class="audio-guide-meta" id="audio-resume-note">Spoken overview · English</span>
+          </div>
+          <audio id="audio-guide-el" controls preload="none" src="assets/sumi-cosmos-audio.mp3">
+            Your browser does not support HTML audio playback.
+          </audio>
+          <div class="audio-controls-row">
+            <button type="button" class="pill-btn" id="audio-back-15">-15s</button>
+            <button type="button" class="pill-btn" id="audio-fwd-30">+30s</button>
+            <button type="button" class="pill-btn" id="audio-speed-btn" aria-label="Playback speed">Speed: 1x</button>
+          </div>
+          <div class="audio-chapters" role="group" aria-label="Audio chapters">
+            <button type="button" class="audio-ch-btn is-active" data-audio-start="0"><span class="audio-ch-time">0:00</span>Why split 3D lighting from 2D ink compositing</button>
+            <button type="button" class="audio-ch-btn" data-audio-start="56.37"><span class="audio-ch-time">0:56</span>What each rendering pass contributes</button>
+            <button type="button" class="audio-ch-btn" data-audio-start="119.25"><span class="audio-ch-time">1:59</span>How to inspect differences in the viewer</button>
+          </div>
+          <details class="audio-transcript">
+            <summary>
+              <span>Full Spoken Transcript</span>
+              <span aria-hidden="true">&#9662;</span>
+            </summary>
+            <div class="audio-transcript-body">
+              <div>
+                <h3>0:00 · Why split 3D lighting from 2D ink compositing</h3>
+                <p>Rendering a painterly ink illustration directly inside a 3D engine is slow and rigid. Every time you want to tune brush dryness, paper grain, or wash contrast, you would have to re-render the whole scene. Sumi-Cosmos separates geometry from style across two deterministic stages. Stage one runs headless Blender Cycles to export six sixteen-bit orthographic geometry passes of a Sagrada Familia inspired facade: lighting, normals, depth, ambient occlusion, and object masks. Once those passes are on disk, stage two paints every ink bloom, dry-brush stroke, and geometric overlay in Python with Cairo, NumPy, and SciPy, letting you iterate on the final artwork in seconds without touching Blender again.</p>
+              </div>
+              <div>
+                <h3>0:56 · What each rendering pass contributes to the final frame</h3>
+                <p>The viewer traces four milestones from raw relief to 4K poster. Pass one is the Blender structural relief, establishing five slotted spires, three parabolic portals, and sculpted stone depth. Pass two adds sumi-e ink and cosmos: wet-on-wet cauliflower blooms, pale S-curve clouds, splattered ink stars, Sobel-driven dry-brush outlines, and axe-cut texture strokes steered by the 3D surface normals. Pass three layers crisp geometry and light over the ink: hyperboloid spire lattices, Kepler's nested Platonic crowns, Metatron's Cube, and a four-spike molten gold singularity at the base. Pass four runs the final compositor, unifying bilateral symmetry, paper fiber texture, warm parchment-to-blue-black toning, and one deliberate asymmetry: the carved vermilion hanko seal.</p>
+              </div>
+              <div>
+                <h3>1:59 · How to inspect the differences in the viewer</h3>
+                <p>Pick any pair of stages above the slider, then drag the divider or press the left and right arrow keys to scrub the transition. Hover over the canvas to drive the four synchronized magnified loupes, which show exact pixel crops and mean RGB differences between adjacent passes. Click the artwork or choose a landmark like Crown, Archivolts, Gold Singularity, or Vermilion Seal to pin the reticle while comparing layers, or open the 4K lightbox to zoom straight into the brushwork.</p>
+              </div>
+            </div>
+          </details>
+        </section>
       </div>
     </section>
 
@@ -1763,7 +1919,7 @@
             </button>
             <div class="gallery-body">
               <span class="meta-stage">Master Composition · --scale 2.0</span>
-              <h3>Sagrada Sumi Cosmos — Full 4K Vertical</h3>
+              <h3>Sagrada Sumi Cosmos: Full 4K Vertical</h3>
               <p>
                 Rendered deterministically from six 16-bit Blender relief passes and seven Python procedural brushwork and geometry modules. Open in the lightbox to inspect the subtle <em>washi</em> fibre texture, wet tide lines along the facade, and the blue-black ink ramp.
               </p>
@@ -1806,7 +1962,7 @@
   </main>
 
 <!-- lvh-ecosystem-footer:start -->
-<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="tools">
+<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="none">
   <div class="lvh-eco-footer-inner">
     <div class="lvh-eco-footer-head">
       <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">Across lennertvhoy.github.io</a>
@@ -1820,7 +1976,7 @@
     <div class="lvh-eco-footer-grid">
       <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-ftitle">Guides</span><span class="lvh-eco-fdesc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
       <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-ftitle">Interactive Labs</span><span class="lvh-eco-fdesc">4 browser-native engineering simulators</span></a>
-      <a class="lvh-eco-fitem is-active" href="https://lennertvhoy.github.io/#tools" aria-current="page"><span class="lvh-eco-ftitle">Tools <span class="lvh-eco-fhere">Here</span></span><span class="lvh-eco-fdesc">Open-source templates, utilities &amp; StatePort</span></a>
+      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-ftitle">Tools</span><span class="lvh-eco-fdesc">Open-source templates, utilities &amp; StatePort</span></a>
     </div>
   </div>
 </section>
@@ -1830,7 +1986,7 @@
     <div class="container footer-inner">
       <span><code>sumi-cosmos</code> · MIT License · Lennert Van Hoyweghen</span>
       <div class="footer-links">
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">All 7 Labs</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a>
         <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">Pipeline Notes</a>
         <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Source</a>
       </div>

@@ -2,7 +2,7 @@
 
 A headless Blender and Python pipeline that transforms a 3D relief inspired by the Sagrada Família's Nativity façade into a 4K procedural *sumi-e* ink painting.
 
-Every pixel is synthesized from code with deterministic seeds: Stage 1 renders six 16-bit orthographic geometry passes in Blender, and Stage 2 paints and composites seven procedural layers in Python (`pycairo`, `NumPy`, `SciPy`, `OpenCV`) up to 4K vertical (`2304 × 4096`). Jump to [Quick start](#quick-start) to render your own or preview individual layers without Blender.
+Every pixel is synthesized from code with deterministic seeds: Stage 1 renders six 16-bit orthographic geometry passes in Blender, and Stage 2 paints and composites seven procedural layers in Python (`pycairo`, `NumPy`, `SciPy`, `OpenCV`) up to 4K vertical (`2304 × 4096`). Separating 3D relief lighting from 2D Python compositing keeps geometry deterministic while letting you iterate on ink washes, brushwork, and paper texture in seconds without re-rendering Blender. Every visual layer stays independently inspectable and reproducible from fixed seeds. Jump to [Quick start](#quick-start) to render your own or preview individual layers without Blender.
 
 <p align="center">
   <a href="assets/sagrada-sumi-cosmos.webp">
@@ -36,7 +36,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
       <br />
       <strong>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</strong>
       <br />
-      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code>: Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended gold glow, and a procedural vermilion <em>hanko</em> seal.</sub>
+      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code>: Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended gold glow, and a procedural vermilion <em>hanko</em> (carved red artist stamp) seal.</sub>
     </td>
   </tr>
 </table>
@@ -129,8 +129,8 @@ flowchart LR
 | `src/facade.py` | Headless Blender script building 5 parabolic slotted spires, a melted-wax heightfield facade with 3 nested parabolic portals, teardrop drips, and a Tree-of-Life cypress; renders 6 orthographic 16-bit RGBA passes. | Runs inside `blender -b` |
 | `src/compose.py` | Master compositor combining all seven painting modules, wet-on-wet tide lines, ink diffusion bleed, bilateral symmetry, anisotropic paper fibre, warm parchment-to-blue-black ink grading, molten gold screen glow, and the asymmetric vermilion seal. | Yes |
 | `src/common.py` | Resolution-independent coordinate scaling (`SUMI_S`), value noise / fBm, domain warping, Gaussian blur, anisotropic streak noise, supersampled `pycairo` `Layer`, variable-width strokes, and pass I/O. | Shared helper |
-| `src/p_cosmos.py` | Ink-soaked paper ground with wet cauliflower blooms and edge bleeding, S-curve pale wash clouds, faint dry-brush sweeps, splattered-ink stars (*pomo* droplets), and logarithmic spiral galaxies. | No |
-| `src/p_building.py` | Converts the Blender passes into wet banded washes, Sobel-derived dry-brush *flying white* outlines, hemp-fibre / axe-cut (*cun*) texture strokes, ridge highlights, and the unfinished sketchy lower third. | Yes |
+| `src/p_cosmos.py` | Ink-soaked paper ground with wet cauliflower blooms and edge bleeding, S-curve pale wash clouds, faint dry-brush sweeps, splattered-ink stars (*pomo*, a traditional splashed-ink droplet technique), and logarithmic spiral galaxies. | No |
+| `src/p_building.py` | Converts the Blender passes into wet banded washes, Sobel-derived dry-brush *flying white* outlines, hemp-fibre and axe-cut (*cun*, traditional ink-painting texture strokes for rock and stone) shading, ridge highlights, and the unfinished sketchy lower third. | Yes |
 | `src/p_calligraphy.py` | Analytic dry-brush calligraphy for the four nested parabolic archivolts per portal, stepped top silhouette, vertical drip flows, *da fu pi* flat-brush strokes, and portal recess washes. | No |
 | `src/p_towers.py` | Continuous vertical height-blended transition along each spire: organic stone into ruled hyperboloid/helicoid chords, twisted faceted planes, and hairline construction rings. | No |
 | `src/p_crowns.py` | Exact 3D orthographic wireframes balanced on vertices: outer octahedra, inner dodecahedra, and a central icosahedron enclosing Kepler's dual-inscribed nest (`icosahedron -> dodecahedron -> cube -> tetrahedron -> octahedron`). | No |

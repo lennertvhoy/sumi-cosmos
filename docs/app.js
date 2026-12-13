@@ -851,10 +851,134 @@
     });
   }
 
+  function initAudioGuide() {
+    var guide = $("audio-guide");
+    var audio = $("audio-guide-el");
+    if (!guide || !audio) return;
+
+    var STORAGE_KEY = "lvh-audio-sumi-cosmos";
+    var SPEEDS = [1, 1.25, 1.5, 2];
+    var speedIdx = 0;
+    var chBtns = Array.prototype.slice.call(guide.querySelectorAll("[data-audio-start]"));
+    var backBtn = $("audio-back-15");
+    var fwdBtn = $("audio-fwd-30");
+    var speedBtn = $("audio-speed-btn");
+    var resumeNote = $("audio-resume-note");
+
+    function fmtTime(sec) {
+      var s = Math.max(0, Math.floor(sec || 0));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    function syncChapters() {
+      var t = audio.currentTime || 0;
+      var activeIdx = 0;
+      for (var i = 0; i < chBtns.length; i++) {
+        var start = parseFloat(chBtns[i].getAttribute("data-audio-start") || "0");
+        if (t + 0.25 >= start) activeIdx = i;
+      }
+      for (var j = 0; j < chBtns.length; j++) {
+        chBtns[j].classList.toggle("is-active", j === activeIdx);
+      }
+    }
+
+    var savedTime = 0;
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved.time === "number" && saved.time > 2 && saved.time < 153) {
+        savedTime = saved.time;
+        if (resumeNote) resumeNote.textContent = "Resume from " + fmtTime(savedTime) + " · English";
+      }
+      if (saved && typeof saved.rate === "number") {
+        var idx = SPEEDS.indexOf(saved.rate);
+        if (idx >= 0) {
+          speedIdx = idx;
+          audio.playbackRate = SPEEDS[speedIdx];
+          if (speedBtn) speedBtn.textContent = "Speed: " + SPEEDS[speedIdx] + "x";
+        }
+      }
+    } catch (err) {}
+
+    var appliedResume = false;
+    audio.addEventListener("loadedmetadata", function () {
+      if (!appliedResume && savedTime > 0 && savedTime < (audio.duration || 157.04) - 2) {
+        audio.currentTime = savedTime;
+        appliedResume = true;
+        syncChapters();
+      }
+    });
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            time: audio.ended ? 0 : Math.floor(audio.currentTime || 0),
+            rate: audio.playbackRate || 1
+          })
+        );
+      } catch (err) {}
+    }
+
+    audio.addEventListener("timeupdate", function () {
+      syncChapters();
+      if (Math.floor(audio.currentTime) % 3 === 0) saveState();
+    });
+    audio.addEventListener("pause", saveState);
+    audio.addEventListener("ended", saveState);
+
+    if (backBtn) {
+      backBtn.addEventListener("click", function () {
+        audio.currentTime = Math.max(0, (audio.currentTime || 0) - 15);
+        syncChapters();
+        saveState();
+      });
+    }
+    if (fwdBtn) {
+      fwdBtn.addEventListener("click", function () {
+        var dur = Number.isFinite(audio.duration) ? audio.duration : 157.04;
+        audio.currentTime = Math.min(dur, (audio.currentTime || 0) + 30);
+        syncChapters();
+        saveState();
+      });
+    }
+    if (speedBtn) {
+      speedBtn.addEventListener("click", function () {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        audio.playbackRate = SPEEDS[speedIdx];
+        speedBtn.textContent = "Speed: " + SPEEDS[speedIdx] + "x";
+        saveState();
+      });
+    }
+    for (var k = 0; k < chBtns.length; k++) {
+      chBtns[k].addEventListener("click", function () {
+        var target = parseFloat(this.getAttribute("data-audio-start") || "0");
+        appliedResume = true;
+        if (audio.readyState >= 1) {
+          audio.currentTime = target;
+        } else {
+          audio.addEventListener(
+            "loadedmetadata",
+            function () {
+              audio.currentTime = target;
+            },
+            { once: true }
+          );
+        }
+        var p = audio.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+        syncChapters();
+      });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initTheme();
     initComparator();
     initInspector();
     initLightbox();
+    initAudioGuide();
   });
 })();

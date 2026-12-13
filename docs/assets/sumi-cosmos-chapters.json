@@ -1,0 +1,23 @@
+{
+  "title": "Sumi-Cosmos: Audio Walkthrough",
+  "file": "sumi-cosmos-audio.mp3",
+  "duration_seconds": 157.04,
+  "size_bytes": 1885683,
+  "chapters": [
+    {
+      "title": "Why split 3D lighting from 2D ink compositing",
+      "start": 0.0,
+      "end": 56.37
+    },
+    {
+      "title": "What each rendering pass contributes to the final frame",
+      "start": 56.37,
+      "end": 119.25
+    },
+    {
+      "title": "How to inspect the differences in the viewer",
+      "start": 119.25,
+      "end": 157.04
+    }
+  ]
+}

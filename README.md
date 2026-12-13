@@ -27,7 +27,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
       <br />
       <strong>Sacred Geometry &amp; Kepler Platonic Crowns</strong>
       <br />
-      <sub><code>p_top.py</code> + <code>p_crowns.py</code> + <code>p_cosmos.py</code> — Metatron's Cube (13 circles, 78 chords), graduated armillary rings, mirrored logarithmic golden spirals, twin spiral galaxies, and orthographic 3D wireframes of Kepler's dual-inscribed Platonic solids balanced vertex-down on the spire tips.</sub>
+      <sub><code>p_top.py</code> + <code>p_crowns.py</code> + <code>p_cosmos.py</code>: Metatron's Cube (13 circles, 78 chords), graduated armillary rings, mirrored logarithmic golden spirals, twin spiral galaxies, and orthographic 3D wireframes of Kepler's dual-inscribed Platonic solids balanced vertex-down on the spire tips.</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="assets/detail-facade-singularity.webp">
@@ -36,7 +36,7 @@ Every pixel is synthesized from code with deterministic seeds: Stage 1 renders s
       <br />
       <strong>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</strong>
       <br />
-      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code> — Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended gold glow, and a procedural vermilion <em>hanko</em> seal.</sub>
+      <sub><code>p_building.py</code> + <code>p_calligraphy.py</code> + <code>p_bottom.py</code>: Wet-on-wet banded washes and Sobel-driven dry-brush outlines over Blender relief passes, dissolving into an unfinished sketchy rubble base cradled by twin spline ink-spray arms, a screen-blended gold glow, and a procedural vermilion <em>hanko</em> seal.</sub>
     </td>
   </tr>
 </table>
@@ -56,7 +56,7 @@ Scrub interactively between all four stages in the [**Visual Pass Explorer**](ht
       <br />
       <strong>01 · Structural Relief</strong>
       <br />
-      <sub><code>src/facade.py</code> — 16-bit Cycles orthographic passes (light, normal, depth, AO, IDs).</sub>
+      <sub><code>src/facade.py</code>: 16-bit Cycles orthographic passes (light, normal, depth, AO, IDs).</sub>
     </td>
     <td width="25%" align="center" valign="top">
       <a href="assets/passes/02-sumi-ink-cosmos.webp">
@@ -65,7 +65,7 @@ Scrub interactively between all four stages in the [**Visual Pass Explorer**](ht
       <br />
       <strong>02 · Ink &amp; Cosmos</strong>
       <br />
-      <sub><code>p_cosmos.py</code> + <code>p_building.py</code> + <code>p_calligraphy.py</code> — wet blooms, S-clouds, dry-brush archivolts.</sub>
+      <sub><code>p_cosmos.py</code> + <code>p_building.py</code> + <code>p_calligraphy.py</code>: wet blooms, S-clouds, dry-brush archivolts.</sub>
     </td>
     <td width="25%" align="center" valign="top">
       <a href="assets/passes/03-gold-leaf-celestial.webp">
@@ -74,7 +74,7 @@ Scrub interactively between all four stages in the [**Visual Pass Explorer**](ht
       <br />
       <strong>03 · Celestial &amp; Gold</strong>
       <br />
-      <sub><code>p_towers.py</code> + <code>p_crowns.py</code> + <code>p_top.py</code> + <code>p_bottom.py</code> — Kepler solids, Metatron's Cube, gold singularity.</sub>
+      <sub><code>p_towers.py</code> + <code>p_crowns.py</code> + <code>p_top.py</code> + <code>p_bottom.py</code>: Kepler solids, Metatron's Cube, gold singularity.</sub>
     </td>
     <td width="25%" align="center" valign="top">
       <a href="assets/passes/04-final-composition.webp">
@@ -83,7 +83,7 @@ Scrub interactively between all four stages in the [**Visual Pass Explorer**](ht
       <br />
       <strong>04 · Final Composition</strong>
       <br />
-      <sub><code>src/compose.py</code> — bilateral symmetry, paper fiber, warm-ink ramp, vermilion seal.</sub>
+      <sub><code>src/compose.py</code>: bilateral symmetry, paper fiber, warm-ink ramp, vermilion seal.</sub>
     </td>
   </tr>
 </table>
@@ -187,12 +187,12 @@ python3 src/compose.py --help
 ```
 
 - **`src/facade.py`** (`blender -b -P src/facade.py -- [OUTDIR] [SCALE]`):
-  - `OUTDIR` — output directory for the six 16-bit RGBA pass PNGs (default: `./output/passes`).
-  - `SCALE` — resolution multiplier (`1.0` → `1152 × 2048`, `2.0` → `2304 × 4096`; default: `1.0`).
+  - `OUTDIR`: output directory for the six 16-bit RGBA pass PNGs (default: `./output/passes`).
+  - `SCALE`: resolution multiplier (`1.0` → `1152 × 2048`, `2.0` → `2304 × 4096`; default: `1.0`).
 - **`src/compose.py`** (`python3 src/compose.py [PASSDIR] [OUT] [--scale S]`):
-  - `PASSDIR` — directory containing the Stage 1 pass PNGs (default: `./output/passes`).
-  - `OUT` — output PNG file path (default: `./output/sagrada-sumi-cosmos.png`).
-  - `--scale S` — canvas resolution multiplier; overrides the `SUMI_S` environment variable (`common.py` defaults `SUMI_S` to `0.5` when unset).
+  - `PASSDIR`: directory containing the Stage 1 pass PNGs (default: `./output/passes`).
+  - `OUT`: output PNG file path (default: `./output/sagrada-sumi-cosmos.png`).
+  - `--scale S`: canvas resolution multiplier; overrides the `SUMI_S` environment variable (`common.py` defaults `SUMI_S` to `0.5` when unset).
 
 ### 3. Standalone layer previews (no Blender needed for 6 of 7 layers)
 
@@ -238,4 +238,4 @@ python3 src/facade.py --help
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT License (see [LICENSE](LICENSE)).

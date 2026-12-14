@@ -13,7 +13,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="sumi-cosmos: Visual Pass Breakdown &amp; Lightbox Explorer">
-  <meta property="og:description" content="Scrub between Stage 1 Blender 3D relief passes, Stage 2 procedural sumi-e ink &amp; sacred geometry layers, and the Stage 3 4K composition.">
+  <meta property="og:description" content="Scrub across 4 progressive render passes from 2 execution steps: Blender 3D relief passes transformed by a Python Japanese ink-wash (sumi-e), sacred geometry, and molten gold compositor.">
   <meta property="og:url" content="https://lennertvhoy.github.io/sumi-cosmos/">
   <meta property="og:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
   <meta property="og:image:width" content="1200">
@@ -266,6 +266,13 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       background: var(--surface);
+    }
+
+    .spec-pill--archived {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      background: var(--accent-soft);
+      font-weight: 600;
     }
 
     /* Audio Walkthrough */
@@ -592,6 +599,12 @@
       margin-bottom: 0.65rem;
     }
     .inspector-head .panel-label { margin: 0; }
+    .insp-legend {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
     .insp-coords {
       font-family: var(--font-mono);
       font-size: 0.75rem;
@@ -1585,7 +1598,7 @@
         <div class="lvh-eco-grid">
           <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Guides</span><span class="lvh-eco-meta">EN &amp; NL</span></span><span class="lvh-eco-card-desc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
           <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Interactive Labs</span><span class="lvh-eco-meta">4 Tools</span></span><span class="lvh-eco-card-desc">4 browser-native engineering simulators</span></a>
-          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Tools</span><span class="lvh-eco-meta">Open Source</span></span><span class="lvh-eco-card-desc">Open-source templates, utilities &amp; StatePort</span></a>
+          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Tools</span><span class="lvh-eco-meta">Local Tools</span></span><span class="lvh-eco-card-desc">Open-source templates, Linux utilities &amp; local tools</span></a>
         </div>
         <div class="lvh-eco-shortcuts">
           <span class="lvh-eco-shortcuts-label">Quick links:</span>
@@ -1605,13 +1618,14 @@
         <span class="brand-sub">/ Pass Explorer</span>
       </a>
 
-      <nav class="top-nav" aria-label="Primary">
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a>
-        <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">Pipeline Notes</a>
+      <nav class="top-nav" aria-label="On this page">
+        <a href="#comparator-section">Pass Slider</a>
+        <a href="#stages">4 Passes</a>
+        <a href="#gallery">4K Gallery</a>
         <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Repo</a>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme" aria-pressed="false">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to Light (Paper) theme" aria-pressed="false">
           <span class="theme-dot" aria-hidden="true"></span>
-          <span class="theme-label">Paper</span>
+          <span class="theme-label">Light (Paper)</span>
         </button>
       </nav>
     </div>
@@ -1620,13 +1634,14 @@
   <main id="main">
     <section id="top" class="hero">
       <div class="container">
-        <p class="eyebrow">Procedural Generative Art · Stage 1 → Stage 3 Visual Breakdown</p>
-        <h1>From headless Blender 3D relief to sumi-e ink, Kepler polyhedra &amp; molten gold.</h1>
+        <p class="eyebrow">Procedural Generative Art · 2 Execution Steps · 4 Progressive Render Passes</p>
+        <h1>From headless Blender 3D relief to Japanese ink wash, Kepler polyhedra &amp; molten gold.</h1>
         <p class="hero-lead">
-          Every pixel in <code>sumi-cosmos</code> is synthesized deterministically from code: Stage 1 renders six 16-bit orthographic Blender passes of a Nativity-inspired facade; Stage 2 paints wet-on-wet ink washes, Sobel dry-brush calligraphy, Metatron's Cube, and Kepler's nested Platonic solids; Stage 3 unifies paper fibre, molten gold glow, and a carved vermilion <em>hanko</em> seal.
+          Every pixel in <code>sumi-cosmos</code> is synthesized deterministically from code in 2 execution steps (Blender 3D relief &rarr; Python compositor), visualized across 4 progressive render passes. Step 1 renders six 16-bit orthographic Blender passes of Sagrada Família's Nativity facade (light, normal, depth, ambient occlusion [AO], and object IDs). Step 2 runs the Python compositor: painting wet-on-wet Japanese ink-wash (<em>sumi-e</em>) clouds, splattered-ink (<em>pomo</em>) stars, edge-detection (Sobel) dry-brush portal arches (archivolts), axe-cut brush strokes (<em>cun</em>), Metatron's Cube, and Kepler's nested Platonic solids before unifying textured paper (<em>washi</em>) fibre, molten gold glow, and a carved red artist stamp (<em>hanko</em>).
         </p>
         <div class="hero-specs">
-          <span class="spec-pill">2304 × 4096 master (--scale 2.0)</span>
+          <span class="spec-pill spec-pill--archived">Completed / Archived Art Experiment</span>
+          <span class="spec-pill">2304 × 4096 master (4K 9:16)</span>
           <span class="spec-pill">Blender 3.6+ / 4.x Cycles + PyCairo + NumPy</span>
           <span class="spec-pill">Drag slider or press ← / → to compare passes</span>
         </div>
@@ -1665,7 +1680,7 @@
               </div>
               <div>
                 <h3>1:59 · How to inspect the differences in the viewer</h3>
-                <p>Pick any pair of stages above the slider, then drag the divider or press the left and right arrow keys to scrub the transition. Hover over the canvas to drive the four synchronized magnified loupes, which show exact pixel crops and mean RGB differences between adjacent passes. Click the artwork or choose a landmark like Crown, Archivolts, Gold Singularity, or Vermilion Seal to pin the reticle while comparing layers, or open the 4K lightbox to zoom straight into the brushwork.</p>
+                <p>Pick any pair of render passes in the controls beside the slider, then drag the divider or press the left and right arrow keys to scrub the transition. Hover over the canvas to drive the four synchronized magnified loupes, which show exact pixel crops and mean RGB differences between adjacent passes. Click the artwork or choose a landmark like Crown, Archivolts, Gold Singularity, or Vermilion Seal to pin the reticle while comparing layers, or open the 4K lightbox to zoom straight into the brushwork.</p>
               </div>
             </div>
           </details>
@@ -1680,7 +1695,7 @@
             <p class="section-index">01 / INTERACTIVE PASS COMPARATOR</p>
             <h2 id="comparator-heading" class="section-title">Before &amp; After Render Pass Slider</h2>
           </div>
-          <p class="section-hint">Select any two pipeline stages, then drag the gold divider or focus it and use <code>←</code> / <code>→</code>.</p>
+          <p class="section-hint">Select any two render passes, then drag the center divider or focus it and use <code>←</code> / <code>→</code>.</p>
         </div>
 
         <div class="studio-grid">
@@ -1745,15 +1760,16 @@
 
             <div class="panel" id="inspector-panel">
               <div class="inspector-head">
-                <p class="panel-label">Synchronized Coordinate Inspector &amp; Adjacent-Pass ΔRGB</p>
+                <p class="panel-label">Synchronized Pixel Inspector (How Much Each Pass Changed This Spot)</p>
                 <span class="insp-coords" id="insp-coords" aria-live="polite">x=600, y=1664 (50.0%, 78.0%)</span>
               </div>
+              <p class="insp-legend">Each bar shows average color shift (<code>|ΔRGB|</code>, 0–255) across the 28×28 crop and the exact center pixel change (<code>px</code>, 0–255).</p>
               <div class="insp-toolbar">
-                <button type="button" class="pill-btn" id="insp-lock-btn" aria-pressed="false">Pin: Live Hover</button>
-                <button type="button" class="pill-btn" data-landmark="0.50,0.25">Crown</button>
-                <button type="button" class="pill-btn" data-landmark="0.50,0.56">Archivolts</button>
-                <button type="button" class="pill-btn" data-landmark="0.50,0.78">Gold Singularity</button>
-                <button type="button" class="pill-btn" data-landmark="0.84,0.87">Vermilion Seal</button>
+                <button type="button" class="pill-btn" id="insp-lock-btn" aria-pressed="false">Following Cursor (Click to Pin)</button>
+                <button type="button" class="pill-btn" data-landmark="0.50,0.25" aria-pressed="false">Crown</button>
+                <button type="button" class="pill-btn" data-landmark="0.50,0.56" aria-pressed="false">Archivolts (Portal Arches)</button>
+                <button type="button" class="pill-btn" data-landmark="0.50,0.78" aria-pressed="false">Gold Singularity</button>
+                <button type="button" class="pill-btn" data-landmark="0.84,0.87" aria-pressed="false">Vermilion Seal</button>
               </div>
               <div class="loupe-grid">
                 <div class="loupe-card" data-loupe-card="0">
@@ -1804,13 +1820,13 @@
 
             <div class="pair-grid">
               <article class="meta-card" id="meta-before">
-                <span class="meta-stage">Stage 1</span>
+                <span class="meta-stage">Step 1 · Pass 01</span>
                 <h3 class="meta-title">01 · 3D Structural Relief</h3>
                 <p class="meta-caption"></p>
                 <div class="meta-modules"></div>
               </article>
               <article class="meta-card" id="meta-after">
-                <span class="meta-stage">Stage 3</span>
+                <span class="meta-stage">Step 2 · Pass 04</span>
                 <h3 class="meta-title">04 · Final Sumi-Cosmos Composition</h3>
                 <p class="meta-caption"></p>
                 <div class="meta-modules"></div>
@@ -1831,8 +1847,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-index">02 / STAGE BREAKDOWN</p>
-            <h2 id="stages-heading" class="section-title">Four-pass synthesis progression</h2>
+            <p class="section-index">02 / PASS BREAKDOWN</p>
+            <h2 id="stages-heading" class="section-title">Two execution steps across four progressive passes</h2>
           </div>
           <p class="section-hint">Click any frame to open fullscreen zoom, or load it directly into the comparator.</p>
         </div>
@@ -1840,12 +1856,12 @@
         <div class="stage-cards">
           <article class="stage-card">
             <button type="button" class="stage-thumb-btn" data-lightbox-index="3" aria-label="Zoom 01 3D Structural Relief">
-              <img src="assets/passes/01-structural-relief.webp" alt="Stage 1 Blender 3D relief pass" loading="lazy" width="1200" height="2133">
+              <img src="assets/passes/01-structural-relief.webp" alt="Step 1 Pass 01 Blender 3D relief pass" loading="lazy" width="1200" height="2133">
             </button>
             <div class="stage-body">
-              <span class="meta-stage">Stage 1 · Blender Cycles</span>
+              <span class="meta-stage">Step 1 · Pass 01 · Blender Cycles</span>
               <h3>01 · Structural Relief</h3>
-              <p>Five parabolic slotted spires, melted-wax Nativity heightfield, teardrop drips, and cypress rendered in 16-bit orthographic RGBA passes.</p>
+              <p>Five parabolic slotted spires, melted-wax Sagrada Família Nativity heightfield, teardrop drips, and cypress rendered in 16-bit orthographic RGBA passes (light, normal, depth, ambient occlusion [AO], and IDs).</p>
               <div class="stage-card-foot">
                 <button type="button" class="pill-btn" data-load-pass="0">Load in Slider</button>
                 <button type="button" class="pill-btn" data-lightbox-index="3">Zoom</button>
@@ -1855,12 +1871,12 @@
 
           <article class="stage-card">
             <button type="button" class="stage-thumb-btn" data-lightbox-index="4" aria-label="Zoom 02 Sumi-e Ink and Cosmic Wash">
-              <img src="assets/passes/02-sumi-ink-cosmos.webp" alt="Stage 2a sumi-e ink and cosmic wash pass" loading="lazy" width="1200" height="2133">
+              <img src="assets/passes/02-sumi-ink-cosmos.webp" alt="Step 2 Pass 02 Japanese ink wash and cosmic wash pass" loading="lazy" width="1200" height="2133">
             </button>
             <div class="stage-body">
-              <span class="meta-stage">Stage 2a · Ink &amp; Wash</span>
+              <span class="meta-stage">Step 2 · Pass 02 · Ink &amp; Wash</span>
               <h3>02 · Sumi-e Ink &amp; Cosmos</h3>
-              <p>Cauliflower blooms, S-curve clouds, splattered stars, twin galaxies, Sobel dry-brush outlines, and axe-cut <em>cun</em> facade shading.</p>
+              <p>Cauliflower blooms, S-curve clouds, splattered-ink (<em>pomo</em>) stars, twin galaxies, edge-detection (Sobel) dry-brush outlines, and axe-cut brush strokes (<em>cun</em>) over the facade.</p>
               <div class="stage-card-foot">
                 <button type="button" class="pill-btn" data-load-pass="1">Load in Slider</button>
                 <button type="button" class="pill-btn" data-lightbox-index="4">Zoom</button>
@@ -1870,10 +1886,10 @@
 
           <article class="stage-card">
             <button type="button" class="stage-thumb-btn" data-lightbox-index="5" aria-label="Zoom 03 Celestial Geometry and Gold Leaf">
-              <img src="assets/passes/03-gold-leaf-celestial.webp" alt="Stage 2b celestial geometry and molten gold pass" loading="lazy" width="1200" height="2133">
+              <img src="assets/passes/03-gold-leaf-celestial.webp" alt="Step 2 Pass 03 celestial geometry and molten gold pass" loading="lazy" width="1200" height="2133">
             </button>
             <div class="stage-body">
-              <span class="meta-stage">Stage 2b · Sacred Geometry</span>
+              <span class="meta-stage">Step 2 · Pass 03 · Sacred Geometry</span>
               <h3>03 · Celestial &amp; Gold Leaf</h3>
               <p>Hyperboloid spire lattices, Kepler's nested Platonic crowns, Metatron's Cube, spline rubble arms, and the molten gold singularity.</p>
               <div class="stage-card-foot">
@@ -1885,12 +1901,12 @@
 
           <article class="stage-card">
             <button type="button" class="stage-thumb-btn" data-lightbox-index="0" aria-label="Zoom 04 Final Composition">
-              <img src="assets/passes/04-final-composition.webp" alt="Stage 3 final sumi-cosmos composition" loading="lazy" width="1200" height="2133">
+              <img src="assets/passes/04-final-composition.webp" alt="Step 2 Pass 04 final sumi-cosmos composition" loading="lazy" width="1200" height="2133">
             </button>
             <div class="stage-body">
-              <span class="meta-stage">Stage 3 · Compositor</span>
+              <span class="meta-stage">Step 2 · Pass 04 · Final Compositor</span>
               <h3>04 · Final Composition</h3>
-              <p>Bilateral mirror symmetry, anisotropic paper fibre, warm parchment-to-blue-black ink grading, gold glow, and asymmetric vermilion seal.</p>
+              <p>Bilateral mirror symmetry, anisotropic textured paper (<em>washi</em>) fibre, warm parchment-to-blue-black ink grading, gold glow, and asymmetric carved red artist stamp (<em>hanko</em>).</p>
               <div class="stage-card-foot">
                 <button type="button" class="pill-btn" data-load-pass="3">Load in Slider</button>
                 <button type="button" class="pill-btn" data-lightbox-index="0">Zoom 4K</button>
@@ -1918,10 +1934,10 @@
               <span class="zoom-chip">4K · 2304×4096 ↗</span>
             </button>
             <div class="gallery-body">
-              <span class="meta-stage">Master Composition · --scale 2.0</span>
+              <span class="meta-stage">Master Composition · 4K 9:16</span>
               <h3>Sagrada Sumi Cosmos: Full 4K Vertical</h3>
               <p>
-                Rendered deterministically from six 16-bit Blender relief passes and seven Python procedural brushwork and geometry modules. Open in the lightbox to inspect the subtle <em>washi</em> fibre texture, wet tide lines along the facade, and the blue-black ink ramp.
+                Rendered deterministically from six 16-bit Blender relief passes and seven Python procedural brushwork and geometry modules. Open in the lightbox to inspect the subtle textured paper (<em>washi</em>) fibre, wet tide lines along the facade, and the blue-black ink ramp.
               </p>
               <div class="action-row">
                 <button type="button" class="btn-action btn-action--primary" data-lightbox-index="0">Open 4K Lightbox</button>
@@ -1952,7 +1968,7 @@
               <span class="meta-stage">Macro Study · Lower Third</span>
               <h3>Facade Calligraphy, Gold Singularity &amp; Vermilion Seal</h3>
               <p>
-                Wet banded washes and Sobel-driven dry-brush archivolts dissolving into half-finished rubble cradled by twin spline ink-spray arms, a 4-spike molten gold singularity, and the painting's sole asymmetric mark: the reverse-carved vermilion <em>hanko</em> seal.
+                Wet banded washes and edge-detection (Sobel) dry-brush portal arches (archivolts) dissolving into half-finished rubble cradled by twin spline ink-spray arms, a 4-spike molten gold singularity, and the painting's sole asymmetric mark: the reverse-carved red artist stamp (<em>hanko</em>).
               </p>
             </div>
           </article>
@@ -1976,7 +1992,7 @@
     <div class="lvh-eco-footer-grid">
       <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-ftitle">Guides</span><span class="lvh-eco-fdesc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
       <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-ftitle">Interactive Labs</span><span class="lvh-eco-fdesc">4 browser-native engineering simulators</span></a>
-      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-ftitle">Tools</span><span class="lvh-eco-fdesc">Open-source templates, utilities &amp; StatePort</span></a>
+      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-ftitle">Tools</span><span class="lvh-eco-fdesc">Open-source templates, Linux utilities &amp; local tools</span></a>
     </div>
   </div>
 </section>

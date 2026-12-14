@@ -7,29 +7,31 @@
       key: "structural-relief",
       short: "01 · Relief",
       label: "01 · 3D Structural Relief",
-      stage: "Stage 1 · Headless Blender Cycles",
+      stage: "Step 1 · Pass 01 · Headless Blender Cycles",
       modules: ["src/facade.py"],
       resolution: "1200 × 2133 WebP",
       src: "assets/passes/01-structural-relief.webp",
       caption:
-        "Six 16-bit orthographic geometry passes (light, normal, depth, AO, object ID, random ID) of five slotted parabolic spires, a melted-wax Nativity facade heightfield, teardrop drips, and the Tree-of-Life cypress."
+        "Six 16-bit orthographic geometry passes (light, normal, depth, ambient occlusion [AO], object ID, random ID) of five slotted parabolic spires, a melted-wax Sagrada Família Nativity facade heightfield, teardrop drips, and the Tree-of-Life cypress."
     },
     {
       id: "02",
       key: "sumi-ink-cosmos",
       short: "02 · Ink & Cosmos",
-      stage: "Stage 2a · Procedural Ink & Wash",
+      label: "02 · Sumi-e Ink & Cosmos",
+      stage: "Step 2 · Pass 02 · Procedural Ink & Wash",
       modules: ["src/p_cosmos.py", "src/p_building.py", "src/p_calligraphy.py"],
       resolution: "1200 × 2133 WebP",
       src: "assets/passes/02-sumi-ink-cosmos.webp",
       caption:
-        "Wet-on-wet ink paper ground with cauliflower blooms, S-curve pale wash clouds, pomo splattered stars, twin spiral galaxies, Sobel-driven dry-brush facade archivolts, axe-cut cun strokes, and an unfinished sketchy lower third."
+        "Wet-on-wet Japanese ink-wash (sumi-e) paper ground with cauliflower blooms, S-curve pale wash clouds, splattered-ink (pomo) stars, twin spiral galaxies, edge-detection (Sobel) dry-brush portal arches (archivolts), axe-cut brush strokes (cun), and an unfinished sketchy lower third."
     },
     {
       id: "03",
       key: "gold-leaf-celestial",
       short: "03 · Celestial & Gold",
-      stage: "Stage 2b · Sacred Geometry & Gold",
+      label: "03 · Celestial & Gold Leaf",
+      stage: "Step 2 · Pass 03 · Sacred Geometry & Gold",
       modules: ["src/p_towers.py", "src/p_crowns.py", "src/p_top.py", "src/p_bottom.py"],
       resolution: "1200 × 2133 WebP",
       src: "assets/passes/03-gold-leaf-celestial.webp",
@@ -40,12 +42,13 @@
       id: "04",
       key: "final-composition",
       short: "04 · Final",
-      stage: "Stage 3 · Sumi-e Compositor",
+      label: "04 · Final Composition",
+      stage: "Step 2 · Pass 04 · Final Sumi-e Compositor",
       modules: ["src/compose.py"],
       resolution: "1200 × 2133 WebP",
       src: "assets/passes/04-final-composition.webp",
       caption:
-        "Bilateral mirror compositor unifying wet tide lines, ink diffusion bleed, anisotropic paper fibre, warm parchment-to-blue-black ink toning, molten gold screen illumination, and the painting's sole asymmetric mark: the carved vermilion hanko seal."
+        "Bilateral mirror compositor unifying wet tide lines, ink diffusion bleed, anisotropic textured paper (washi) fibre, warm parchment-to-blue-black ink toning, molten gold screen illumination, and the painting's sole asymmetric mark: the carved red artist stamp (hanko)."
     }
   ];
 
@@ -53,7 +56,7 @@
     {
       id: "full-4k",
       title: "Sagrada Sumi Cosmos — Full 4K Composition",
-      stage: "Final Artwork · 2304 × 4096 (--scale 2.0)",
+      stage: "Final Artwork · 2304 × 4096 (4K 9:16)",
       src: "assets/sagrada-sumi-cosmos.webp",
       thumb: "assets/passes/04-final-composition.webp",
       caption:
@@ -75,7 +78,7 @@
       src: "assets/detail-facade-singularity.webp",
       thumb: "assets/passes/06-detail-facade-singularity.webp",
       caption:
-        "Wet-on-wet banded washes and Sobel-derived dry-brush outlines dissolving into half-finished rubble cradled by twin spline ink-spray arms, the molten gold singularity, and the reverse-carved vermilion seal."
+        "Wet-on-wet banded washes and edge-detection (Sobel) dry-brush outlines dissolving into half-finished rubble cradled by twin spline ink-spray arms, the molten gold singularity, and the reverse-carved red artist stamp (hanko)."
     },
     {
       id: "pass-01",
@@ -149,9 +152,11 @@
     if (!btn) return;
     function syncLabel() {
       var cur = document.documentElement.getAttribute("data-theme") || "dark";
+      var isLight = cur === "light";
       var label = btn.querySelector(".theme-label");
-      if (label) label.textContent = cur === "dark" ? "Paper" : "Ink";
-      btn.setAttribute("aria-pressed", cur === "light" ? "true" : "false");
+      if (label) label.textContent = isLight ? "Dark (Ink)" : "Light (Paper)";
+      btn.setAttribute("aria-pressed", isLight ? "true" : "false");
+      btn.setAttribute("aria-label", isLight ? "Switch to Dark (Ink) theme" : "Switch to Light (Paper) theme");
     }
     syncLabel();
     btn.addEventListener("click", function () {
@@ -254,11 +259,18 @@
     var btn = $("insp-lock-btn");
     if (btn) {
       btn.setAttribute("aria-pressed", inspectLocked ? "true" : "false");
-      btn.textContent = inspectLocked ? "Pin: Locked (Click to Unlock)" : "Pin: Live Hover";
+      btn.textContent = inspectLocked ? "Pinned (Click to Follow Cursor)" : "Following Cursor (Click to Pin)";
     }
     var reticle = $("comp-reticle");
     if (reticle) {
       reticle.classList.toggle("is-locked", inspectLocked);
+    }
+  }
+
+  function setActiveLandmark(activeBtn) {
+    var landmarks = document.querySelectorAll("[data-landmark]");
+    for (var i = 0; i < landmarks.length; i++) {
+      landmarks[i].setAttribute("aria-pressed", landmarks[i] === activeBtn ? "true" : "false");
     }
   }
 
@@ -469,6 +481,7 @@
     if (lockBtn) {
       lockBtn.addEventListener("click", function () {
         inspectLocked = !inspectLocked;
+        if (!inspectLocked) setActiveLandmark(null);
         updateLockButton();
       });
     }
@@ -478,6 +491,7 @@
       landmarks[k].addEventListener("click", function () {
         var parts = this.getAttribute("data-landmark").split(",");
         inspectLocked = true;
+        setActiveLandmark(this);
         updateLockButton();
         setInspectCoord(Number(parts[0]), Number(parts[1]));
       });
@@ -548,6 +562,7 @@
         var uv = pointerToUV(e.clientX, e.clientY);
         if (uv) {
           inspectLocked = true;
+          setActiveLandmark(null);
           updateLockButton();
           setInspectCoord(uv.u, uv.v);
         }

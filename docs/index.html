@@ -1022,6 +1022,38 @@
       margin-bottom: 0.15rem;
     }
 
+    @media screen {
+      :root:not([data-theme="light"]) {
+        --bg: #191724;
+        --bg-tinted: #211f32;
+        --surface: #26233a;
+        --surface-hover: #353149;
+        --ink: #e0def4;
+        --ink-muted: #bbb7d1;
+        --ink-subtle: #aba6c3;
+        --border: #403d52;
+        --accent-ink: var(--bg);
+        --heading: #f1edfc;
+        --foam: #9ccfd8;
+        --iris: #c4a7e7;
+        --gold: #f6c177;
+      }
+      [data-theme="light"] {
+        --accent: #922f50;
+        --accent-soft: rgba(146, 47, 80, .09);
+        --heading: var(--ink);
+        --foam: #17636c;
+        --iris: #694494;
+        --gold: #884c0c;
+      }
+      ::selection { background: #524f67; color: #f1edfc; }
+      h1, .section-title { color: var(--heading); }
+      .section-index, .meta-stage { color: var(--iris); }
+      .top-nav a, .split-caption a, .next a, .footer-links a, code { color: var(--foam); }
+      .audio-guide-badge, .audio-ch-time { color: var(--gold); opacity: 1; }
+      .skip-link:hover { color: var(--accent-ink); }
+    }
+
 /* lvh-ecosystem-nav:start */
 .lvh-eco-bar {
   font: 500 15px/1.4 system-ui, sans-serif;

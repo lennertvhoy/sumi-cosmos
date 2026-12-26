@@ -141,67 +141,17 @@
       padding: 0 1.25rem;
     }
 
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
+    .top-nav, .project-name {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      min-height: 3.75rem;
+      gap: .5rem 1.25rem;
       flex-wrap: wrap;
-      padding-top: 0.4rem;
-      padding-bottom: 0.4rem;
+      font-size: .95rem;
     }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      text-decoration: none;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-seal {
-      display: inline-grid;
-      place-items: center;
-      width: 1.75rem;
-      height: 1.75rem;
-      border-radius: 5px;
-      background: var(--vermilion);
-      color: #fbf7ee;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--ink-muted);
-      font-weight: 400;
-    }
-
-    .top-nav {
-      display: flex;
-      align-items: center;
-      gap: 1.15rem;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-    .top-nav a { text-decoration: none; transition: color 0.15s ease; }
+    .project-name { justify-content: space-between; }
+    .project-name p { margin: 0; color: var(--accent); }
+    .top-nav { margin-top: 1rem; }
+    .top-nav a { display: flex; align-items: center; min-height: 36px; }
     .top-nav a:hover { color: var(--accent); }
 
     .theme-toggle {
@@ -222,57 +172,24 @@
     .theme-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); }
 
     /* Hero */
-    .hero {
-      padding: 2.75rem 0 2rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .eyebrow {
-      margin: 0 0 0.6rem;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
+    .hero { padding: clamp(1.25rem, 3vw, 2.5rem) 0; }
     .hero h1 {
-      margin: 0 0 0.85rem;
-      font-size: clamp(1.85rem, 3.6vw, 2.75rem);
-      line-height: 1.14;
-      letter-spacing: -0.025em;
-      max-width: 24ch;
+      margin: .5rem 0 .85rem;
+      font: 500 clamp(2rem, 4vw, 3.65rem)/1.1 Georgia, serif;
+      letter-spacing: -.025em;
+      text-wrap: balance;
     }
-
-    .hero-lead {
-      margin: 0;
-      max-width: 68ch;
-      color: var(--ink-muted);
-      font-size: 1.03rem;
-    }
-
-    .hero-specs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-top: 1.3rem;
-    }
-
-    .spec-pill {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--ink-muted);
-      padding: 0.3rem 0.65rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-    }
-
-    .spec-pill--archived {
-      color: var(--accent);
-      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-      background: var(--accent-soft);
-      font-weight: 600;
+    .hero-lead { margin: 0; max-width: 72ch; color: var(--ink-muted); font-size: 1.08rem; }
+    .lvh-eco-bar .lvh-eco-inner { padding-inline: 1.25rem; }
+    .studio-grid > *, .controls-stack > *, .audio-guide > * { min-width: 0; }
+    .section { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .top-nav { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 1.5rem; }
+      .section#comparator-section { padding-top: 1.25rem; }
+      .project-name { font-size: .88rem; }
+      .section .studio-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero-lead { font-size: 1rem; }
+      .section .audio-guide { padding: 1rem; }
     }
 
     /* Audio Walkthrough */
@@ -516,6 +433,10 @@
     }
 
     .comp-badge {
+      max-width: calc(50% - 1.1rem);
+      text-wrap: balance;
+      text-align: center;
+      line-height: 1.35;
       position: absolute;
       top: 0.75rem;
       padding: 0.28rem 0.58rem;
@@ -649,6 +570,7 @@
       border: 1px solid var(--border);
     }
     .loupe-label-row {
+      flex-wrap: wrap;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -672,9 +594,7 @@
       font-family: var(--font-mono);
       font-size: 0.66rem;
       color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-wrap: wrap;
     }
     .rgb-swatch {
       width: 0.68rem;
@@ -734,11 +654,9 @@
       gap: 1.2rem;
     }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.2rem;
+    .panel + .panel {
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
     }
 
     .panel-label {
@@ -862,6 +780,7 @@
 
     /* 4-Stage Pipeline Cards */
     .stage-cards {
+      margin-top: 2rem;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
@@ -875,15 +794,9 @@
     }
 
     .stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.18s ease, transform 0.18s ease;
     }
-    .stage-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
 
     .stage-thumb-btn {
       display: block;
@@ -909,7 +822,7 @@
     .stage-thumb-btn:hover img { transform: scale(1.025); }
 
     .stage-body {
-      padding: 0.95rem 1rem;
+      padding: 0.95rem 0;
       display: flex;
       flex-direction: column;
       gap: 0.45rem;
@@ -944,10 +857,6 @@
     }
 
     .gallery-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
       grid-column: span 6;
@@ -957,6 +866,7 @@
       grid-column: span 12;
       display: grid;
       grid-template-columns: minmax(220px, 340px) 1fr;
+      column-gap: 2rem;
     }
 
     @media (max-width: 780px) {
@@ -1002,7 +912,7 @@
     }
 
     .gallery-body {
-      padding: 1.15rem 1.25rem;
+      padding: 1.15rem 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -1164,405 +1074,94 @@
     }
 
 /* lvh-ecosystem-nav:start */
-.lvh-eco-bar, .lvh-eco-footer {
+:is(.lvh-eco-bar, .lvh-eco-footer) {
   --lvh-bg: #11111b;
-  --lvh-surface: #181825;
-  --lvh-surface-hover: #313244;
   --lvh-ink: #cdd6f4;
-  --lvh-muted: #bac2de;
-  --lvh-border: #313244;
   --lvh-accent: #eba0ac;
-  --lvh-accent-ink: #11111b;
-  --lvh-accent-soft: rgba(235, 160, 172, 0.16);
-  --lvh-shadow: 0 18px 42px rgba(17, 17, 27, 0.65);
 }
-.lvh-eco-bar {
-  position: relative;
-  z-index: 60;
-  background: var(--lvh-bg);
+[data-theme="light"] :is(.lvh-eco-bar, .lvh-eco-footer),
+[data-md-color-scheme="default"] :is(.lvh-eco-bar, .lvh-eco-footer) {
+  --lvh-bg: #fffdf8;
+  --lvh-ink: #252433;
+  --lvh-accent: #762f44;
+}
+.lvh-eco-bar, .lvh-eco-footer {
   color: var(--lvh-ink);
-  border-bottom: 1px solid var(--lvh-border);
-  font-family: "Inter", "Open Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 13px;
-  line-height: 1.35;
-  -webkit-font-smoothing: antialiased;
-}
-.lvh-eco-bar *, .lvh-eco-footer * {
-  box-sizing: border-box;
+  background: var(--lvh-bg);
+  font: 500 15px/1.4 system-ui, sans-serif;
 }
 .lvh-eco-inner {
-  max-width: 1220px;
-  margin: 0 auto;
-  padding: 6px 16px;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  position: relative;
-}
-.lvh-eco-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  flex-shrink: 0;
-}
-.lvh-eco-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--lvh-ink);
-  text-decoration: none;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  padding: 3px 6px 3px 3px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-.lvh-eco-home:hover, .lvh-eco-home:focus-visible {
-  background: var(--lvh-surface-hover);
-  color: var(--lvh-accent);
-}
-.lvh-eco-home.is-active {
-  color: var(--lvh-accent);
-}
-.lvh-eco-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
-  background: var(--lvh-accent);
-  color: var(--lvh-accent-ink);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
-}
-.lvh-eco-home-short { display: none; }
-.lvh-eco-sep {
-  display: none;
-  color: var(--lvh-muted);
-  opacity: 0.65;
-}
-.lvh-eco-crumb {
-  display: none;
-  color: var(--lvh-accent);
-  text-decoration: none;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 140px;
-}
-.lvh-eco-links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: 1 1 auto;
-  justify-content: center;
-  min-width: 0;
-}
-.lvh-eco-links li {
-  margin: 0;
-  padding: 0;
-}
-.lvh-eco-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 9px;
-  border-radius: 6px;
-  color: var(--lvh-muted);
-  text-decoration: none;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-.lvh-eco-link:hover, .lvh-eco-link:focus-visible {
-  background: var(--lvh-surface-hover);
-  color: var(--lvh-ink);
-}
-.lvh-eco-link.is-active {
-  background: var(--lvh-accent-soft);
-  color: var(--lvh-accent);
-  font-weight: 700;
-}
-.lvh-eco-menu {
-  position: relative;
-  flex-shrink: 0;
-}
-.lvh-eco-trigger {
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--lvh-border);
-  background: var(--lvh-surface);
-  color: var(--lvh-ink);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  user-select: none;
-}
-.lvh-eco-trigger::-webkit-details-marker { display: none; }
-.lvh-eco-trigger:hover, .lvh-eco-trigger:focus-visible {
-  border-color: var(--lvh-accent);
-  color: var(--lvh-accent);
-}
-.lvh-eco-menu[open] .lvh-eco-trigger {
-  border-color: var(--lvh-accent);
-  background: var(--lvh-accent-soft);
-  color: var(--lvh-accent);
-}
-.lvh-eco-caret {
-  font-size: 10px;
-  transition: transform 140ms ease;
-}
-.lvh-eco-menu[open] .lvh-eco-caret {
-  transform: rotate(180deg);
-}
-.lvh-eco-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  width: min(640px, calc(100vw - 24px));
-  background: var(--lvh-surface);
-  color: var(--lvh-ink);
-  border: 1px solid var(--lvh-border);
-  border-radius: 10px;
-  box-shadow: var(--lvh-shadow);
-  padding: 14px;
-  z-index: 999;
-  text-align: left;
-}
-.lvh-eco-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--lvh-border);
-}
-.lvh-eco-panel-title {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--lvh-muted);
-}
-.lvh-eco-panel-home {
-  color: var(--lvh-accent);
-  text-decoration: none;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.lvh-eco-panel-home:hover, .lvh-eco-panel-home:focus-visible {
-  text-decoration: underline;
-}
-.lvh-eco-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.lvh-eco-card {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 9px 11px;
-  border-radius: 7px;
-  border: 1px solid var(--lvh-border);
-  background: var(--lvh-bg);
-  color: var(--lvh-ink);
-  text-decoration: none;
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-.lvh-eco-card:hover, .lvh-eco-card:focus-visible {
-  border-color: var(--lvh-accent);
-  background: var(--lvh-surface-hover);
-}
-.lvh-eco-card.is-active {
-  border-color: var(--lvh-accent);
-  background: var(--lvh-accent-soft);
-}
-.lvh-eco-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lvh-eco-card-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--lvh-ink);
-}
-.lvh-eco-card.is-active .lvh-eco-card-title {
-  color: var(--lvh-accent);
-}
-.lvh-eco-meta {
-  font-size: 11px;
-  color: var(--lvh-muted);
-  white-space: nowrap;
-}
-.lvh-eco-here {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--lvh-accent);
-  color: var(--lvh-accent-ink);
-  white-space: nowrap;
-}
-.lvh-eco-card-desc {
-  font-size: 12px;
-  color: var(--lvh-muted);
-  line-height: 1.4;
-}
-.lvh-eco-shortcuts {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--lvh-border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  font-size: 12px;
-}
-.lvh-eco-shortcuts-label {
-  color: var(--lvh-muted);
-  font-weight: 600;
-}
-.lvh-eco-shortcut {
-  color: var(--lvh-ink);
-  text-decoration: none;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--lvh-bg);
-  border: 1px solid var(--lvh-border);
-}
-.lvh-eco-shortcut:hover, .lvh-eco-shortcut:focus-visible {
-  border-color: var(--lvh-accent);
-  color: var(--lvh-accent);
-}
-.lvh-eco-bar :focus-visible, .lvh-eco-footer :focus-visible {
-  outline: 2px solid var(--lvh-accent);
-  outline-offset: 2px;
-}
-
-/* Footer cross-site directory */
-.lvh-eco-footer {
-  background: var(--lvh-bg);
-  color: var(--lvh-ink);
-  border-top: 1px solid var(--lvh-border);
-  font-family: "Inter", "Open Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
-  padding: 24px 16px;
-}
-.lvh-eco-footer-inner {
+  box-sizing: border-box;
   max-width: 1180px;
   margin: 0 auto;
-}
-.lvh-eco-footer-head {
+  padding: 8px clamp(12px, 4vw, 36px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 14px;
-}
-.lvh-eco-footer-brand {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--lvh-ink);
-  text-decoration: none;
-}
-.lvh-eco-footer-brand:hover { color: var(--lvh-accent); }
-.lvh-eco-footer-quick {
-  display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  font-size: 12.5px;
+  gap: 0 24px;
 }
-.lvh-eco-footer-quick a {
-  color: var(--lvh-muted);
+.lvh-eco-inner a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: .25em;
+  color: inherit;
   text-decoration: none;
-  font-weight: 500;
+  text-underline-offset: .3em;
 }
-.lvh-eco-footer-quick a:hover {
+.lvh-eco-inner .lvh-eco-home {
+  gap: 9px;
+  font-weight: 650;
+}
+.lvh-eco-inner small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.lvh-eco-inner .lvh-eco-links {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: clamp(16px, 3vw, 36px);
+}
+.lvh-eco-links li {
+  padding: 0;
+  margin: 0;
+}
+.lvh-eco-inner a:hover,
+.lvh-eco-inner a[aria-current="location"] {
   color: var(--lvh-accent);
   text-decoration: underline;
 }
-.lvh-eco-footer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+.lvh-eco-inner a:focus-visible {
+  outline: 2px solid var(--lvh-accent);
+  outline-offset: 1px;
 }
-.lvh-eco-fitem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 9px 10px;
-  border-radius: 7px;
-  border: 1px solid var(--lvh-border);
-  background: var(--lvh-surface);
-  color: var(--lvh-ink);
-  text-decoration: none;
+@media (max-width: 740px) {
+  .lvh-eco-bar .lvh-eco-inner {
+    justify-content: center;
+    padding: 4px 8px;
+  }
+  .lvh-eco-inner .lvh-eco-links {
+    flex-basis: 100%;
+    gap: 0;
+    font-size: 14px;
+  }
+  .lvh-eco-links li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .lvh-eco-links a {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 0;
+  }
 }
-.lvh-eco-fitem:hover, .lvh-eco-fitem:focus-visible {
-  border-color: var(--lvh-accent);
-  background: var(--lvh-surface-hover);
-}
-.lvh-eco-fitem.is-active {
-  border-color: var(--lvh-accent);
-  background: var(--lvh-accent-soft);
-}
-.lvh-eco-ftitle {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--lvh-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.lvh-eco-fitem.is-active .lvh-eco-ftitle {
-  color: var(--lvh-accent);
-}
-.lvh-eco-fhere {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: var(--lvh-accent);
-  color: var(--lvh-accent-ink);
-}
-.lvh-eco-fdesc {
-  font-size: 11.5px;
-  color: var(--lvh-muted);
-  line-height: 1.38;
-}
-
-@media (max-width: 1060px) {
-  .lvh-eco-links { display: none; }
-  .lvh-eco-sep, .lvh-eco-crumb { display: inline; }
-}
-@media (max-width: 620px) {
-  .lvh-eco-grid { grid-template-columns: 1fr; }
-  .lvh-eco-inner { padding: 6px 12px; }
-}
-@media (max-width: 440px) {
-  .lvh-eco-home-full { display: none; }
-  .lvh-eco-home-short { display: inline; }
+@media (max-width: 359px) {
+  .lvh-eco-inner .lvh-eco-links { font-size: 13px; }
+  .lvh-eco-links small { font-size: 10px; }
 }
 @media print {
   .lvh-eco-bar, .lvh-eco-footer { display: none !important; }
@@ -1576,115 +1175,37 @@
 <!-- lvh-ecosystem-bar:start -->
 <nav class="lvh-eco-bar" aria-label="Site sections" data-lvh-nav-version="2026-12-13.2" data-lvh-active="none">
   <div class="lvh-eco-inner">
-    <div class="lvh-eco-left">
-      <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="lennertvhoy.github.io Home">
-        <span class="lvh-eco-mark" aria-hidden="true">LV</span>
-        <span class="lvh-eco-home-full">lennertvhoy</span>
-        <span class="lvh-eco-home-short">Home</span>
-      </a>
-    </div>
+    <a class="lvh-eco-home" href="https://lennertvhoy.github.io/" aria-label="Lennert Van Hoyweghen, Home">
+      <span>Lennert Van Hoyweghen</span>
+    </a>
     <ul class="lvh-eco-links">
+      <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/#writing">Writing</a></li>
       <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/Lenny_Guides/">Guides</a></li>
-      <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a></li>
+      <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Labs</a></li>
       <li><a class="lvh-eco-link" href="https://lennertvhoy.github.io/#tools">Tools</a></li>
     </ul>
-    <details class="lvh-eco-menu">
-      <summary class="lvh-eco-trigger"><span>All sections</span><span class="lvh-eco-caret" aria-hidden="true">&#9662;</span></summary>
-      <div class="lvh-eco-panel">
-        <div class="lvh-eco-panel-head">
-          <span class="lvh-eco-panel-title">All of lennertvhoy.github.io</span>
-          <a class="lvh-eco-panel-home" href="https://lennertvhoy.github.io/">Directory Home -&gt;</a>
-        </div>
-        <div class="lvh-eco-grid">
-          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Guides</span><span class="lvh-eco-meta">EN &amp; NL</span></span><span class="lvh-eco-card-desc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
-          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Interactive Labs</span><span class="lvh-eco-meta">4 Tools</span></span><span class="lvh-eco-card-desc">4 browser-native engineering simulators</span></a>
-          <a class="lvh-eco-card" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-card-top"><span class="lvh-eco-card-title">Tools</span><span class="lvh-eco-meta">Local Tools</span></span><span class="lvh-eco-card-desc">Open-source templates, Linux utilities &amp; local tools</span></a>
-        </div>
-        <div class="lvh-eco-shortcuts">
-          <span class="lvh-eco-shortcuts-label">Quick links:</span>
-          <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a> <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/field-notes/tor-routed-agent/">Tor-Routed Agent</a> <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">Diagnose a Problem</a> <a class="lvh-eco-shortcut" href="https://lennertvhoy.github.io/Lenny_Guides/nl/">Nederlands</a> <a class="lvh-eco-shortcut" href="https://github.com/lennertvhoy">GitHub</a>
-        </div>
-      </div>
-    </details>
   </div>
 </nav>
 <!-- lvh-ecosystem-bar:end -->
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top">
-        <span class="brand-seal" aria-hidden="true">印</span>
-        <span>sumi-cosmos</span>
-        <span class="brand-sub">/ Pass Explorer</span>
-      </a>
-
-      <nav class="top-nav" aria-label="On this page">
-        <a href="#comparator-section">Pass Slider</a>
-        <a href="#stages">4 Passes</a>
-        <a href="#gallery">4K Gallery</a>
-        <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Repo</a>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to Light (Paper) theme" aria-pressed="false">
-          <span class="theme-dot" aria-hidden="true"></span>
-          <span class="theme-label">Light (Paper)</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
   <main id="main">
     <section id="top" class="hero">
       <div class="container">
-        <p class="eyebrow">Procedural Generative Art · 2 Execution Steps · 4 Progressive Render Passes</p>
-        <h1>From headless Blender 3D relief to Japanese ink wash, Kepler polyhedra &amp; molten gold.</h1>
-        <p class="hero-lead">
-          Every pixel in <code>sumi-cosmos</code> is synthesized deterministically from code in 2 execution steps (Blender 3D relief &rarr; Python compositor), visualized across 4 progressive render passes. Step 1 renders six 16-bit orthographic Blender passes of Sagrada Família's Nativity facade (light, normal, depth, ambient occlusion [AO], and object IDs). Step 2 runs the Python compositor: painting wet-on-wet Japanese ink-wash (<em>sumi-e</em>) clouds, splattered-ink (<em>pomo</em>) stars, edge-detection (Sobel) dry-brush portal arches (archivolts), axe-cut brush strokes (<em>cun</em>), Metatron's Cube, and Kepler's nested Platonic solids before unifying textured paper (<em>washi</em>) fibre, molten gold glow, and a carved red artist stamp (<em>hanko</em>).
-        </p>
-        <div class="hero-specs">
-          <span class="spec-pill spec-pill--archived">Completed / Archived Art Experiment</span>
-          <span class="spec-pill">2304 × 4096 master (4K 9:16)</span>
-          <span class="spec-pill">Blender 3.6+ / 4.x Cycles + PyCairo + NumPy</span>
-          <span class="spec-pill">Drag slider or press ← / → to compare passes</span>
+        <div class="project-name">
+          <p>Sumi Cosmos · Archived</p>
+          <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to Light (Paper) theme" aria-pressed="false">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span class="theme-label">Light (Paper)</span>
+          </button>
         </div>
-
-        <section class="audio-guide" id="audio-guide" aria-label="Audio walkthrough">
-          <div class="audio-guide-head">
-            <span class="audio-guide-title">Audio Walkthrough <span class="audio-guide-badge">2:37 · 3 chapters</span></span>
-            <span class="audio-guide-meta" id="audio-resume-note">Spoken overview · English</span>
-          </div>
-          <audio id="audio-guide-el" controls preload="none" src="assets/sumi-cosmos-audio.mp3">
-            Your browser does not support HTML audio playback.
-          </audio>
-          <div class="audio-controls-row">
-            <button type="button" class="pill-btn" id="audio-back-15">-15s</button>
-            <button type="button" class="pill-btn" id="audio-fwd-30">+30s</button>
-            <button type="button" class="pill-btn" id="audio-speed-btn" aria-label="Playback speed">Speed: 1x</button>
-          </div>
-          <div class="audio-chapters" role="group" aria-label="Audio chapters">
-            <button type="button" class="audio-ch-btn is-active" data-audio-start="0"><span class="audio-ch-time">0:00</span>Why split 3D lighting from 2D ink compositing</button>
-            <button type="button" class="audio-ch-btn" data-audio-start="56.37"><span class="audio-ch-time">0:56</span>What each rendering pass contributes</button>
-            <button type="button" class="audio-ch-btn" data-audio-start="119.25"><span class="audio-ch-time">1:59</span>How to inspect differences in the viewer</button>
-          </div>
-          <details class="audio-transcript">
-            <summary>
-              <span>Full Spoken Transcript</span>
-              <span aria-hidden="true">&#9662;</span>
-            </summary>
-            <div class="audio-transcript-body">
-              <div>
-                <h3>0:00 · Why split 3D lighting from 2D ink compositing</h3>
-                <p>Rendering a painterly ink illustration directly inside a 3D engine is slow and rigid. Every time you want to tune brush dryness, paper grain, or wash contrast, you would have to re-render the whole scene. Sumi-Cosmos separates geometry from style across two deterministic stages. Stage one runs headless Blender Cycles to export six sixteen-bit orthographic geometry passes of a Sagrada Familia inspired facade: lighting, normals, depth, ambient occlusion, and object masks. Once those passes are on disk, stage two paints every ink bloom, dry-brush stroke, and geometric overlay in Python with Cairo, NumPy, and SciPy, letting you iterate on the final artwork in seconds without touching Blender again.</p>
-              </div>
-              <div>
-                <h3>0:56 · What each rendering pass contributes to the final frame</h3>
-                <p>The viewer traces four milestones from raw relief to 4K poster. Pass one is the Blender structural relief, establishing five slotted spires, three parabolic portals, and sculpted stone depth. Pass two adds sumi-e ink and cosmos: wet-on-wet cauliflower blooms, pale S-curve clouds, splattered ink stars, Sobel-driven dry-brush outlines, and axe-cut texture strokes steered by the 3D surface normals. Pass three layers crisp geometry and light over the ink: hyperboloid spire lattices, Kepler's nested Platonic crowns, Metatron's Cube, and a four-spike molten gold singularity at the base. Pass four runs the final compositor, unifying bilateral symmetry, paper fiber texture, warm parchment-to-blue-black toning, and one deliberate asymmetry: the carved vermilion hanko seal.</p>
-              </div>
-              <div>
-                <h3>1:59 · How to inspect the differences in the viewer</h3>
-                <p>Pick any pair of render passes in the controls beside the slider, then drag the divider or press the left and right arrow keys to scrub the transition. Hover over the canvas to drive the four synchronized magnified loupes, which show exact pixel crops and mean RGB differences between adjacent passes. Click the artwork or choose a landmark like Crown, Archivolts, Gold Singularity, or Vermilion Seal to pin the reticle while comparing layers, or open the 4K lightbox to zoom straight into the brushwork.</p>
-              </div>
-            </div>
-          </details>
-        </section>
+        <h1>The Sagrada Família in ink and gold</h1>
+        <p class="hero-lead">Watch the spires as you drag the divider. Blender shapes the stone and Python adds Japanese ink washes, geometry and gold. Compare all four stages in your browser without installing anything.</p>
+        <nav class="top-nav" aria-label="On this page">
+          <a href="#comparator-section">Compare</a>
+          <a href="#stages">Four stages</a>
+          <a href="#audio-guide">Listen (2:37)</a>
+          <a href="#gallery">4K gallery</a>
+        </nav>
       </div>
     </section>
 
@@ -1692,10 +1213,9 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-index">01 / INTERACTIVE PASS COMPARATOR</p>
-            <h2 id="comparator-heading" class="section-title">Before &amp; After Render Pass Slider</h2>
+            <h2 id="comparator-heading" class="section-title">What changes between stages?</h2>
           </div>
-          <p class="section-hint">Select any two render passes, then drag the center divider or focus it and use <code>←</code> / <code>→</code>.</p>
+          <p class="section-hint">Choose two stages. Drag the divider or focus it and press <code>←</code> or <code>→</code>.</p>
         </div>
 
         <div class="studio-grid">
@@ -1726,7 +1246,7 @@
 
           <div class="controls-stack">
             <div class="panel">
-              <p class="panel-label">Quick Pipeline Transitions</p>
+              <p class="panel-label">Choose a pair of images</p>
               <div class="btn-row">
                 <button type="button" class="pill-btn" data-preset="0-3" aria-pressed="true">01 Relief → 04 Final</button>
                 <button type="button" class="pill-btn" data-preset="0-1" aria-pressed="false">01 Relief → 02 Ink &amp; Cosmos</button>
@@ -1760,10 +1280,10 @@
 
             <div class="panel" id="inspector-panel">
               <div class="inspector-head">
-                <p class="panel-label">Synchronized Pixel Inspector (How Much Each Pass Changed This Spot)</p>
+                <p class="panel-label">How did the colour change at this spot?</p>
                 <span class="insp-coords" id="insp-coords" aria-live="polite">x=600, y=1664 (50.0%, 78.0%)</span>
               </div>
-              <p class="insp-legend">Each bar shows average color shift (<code>|ΔRGB|</code>, 0–255) across the 28×28 crop and the exact center pixel change (<code>px</code>, 0–255).</p>
+              <p class="insp-legend">Move over the image or select a landmark. The bars show the average change in red, green and blue (<code>|ΔRGB|</code>) across a 28 × 28 pixel square. The value marked <code>px</code> measures the centre pixel alone. Both range from 0 to 255.</p>
               <div class="insp-toolbar">
                 <button type="button" class="pill-btn" id="insp-lock-btn" aria-pressed="false">Following Cursor (Click to Pin)</button>
                 <button type="button" class="pill-btn" data-landmark="0.50,0.25" aria-pressed="false">Crown</button>
@@ -1847,11 +1367,52 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-index">02 / PASS BREAKDOWN</p>
-            <h2 id="stages-heading" class="section-title">Two execution steps across four progressive passes</h2>
+            <p class="section-index">Process</p>
+            <h2 id="stages-heading" class="section-title">How the four images were made</h2>
           </div>
-          <p class="section-hint">Click any frame to open fullscreen zoom, or load it directly into the comparator.</p>
+          <p class="section-hint">Open an image to zoom in, or load it in the slider to compare it with another stage.</p>
         </div>
+
+        <p class="hero-lead">Each pass is a version of the image. Blender first renders the shape and lighting of the Nativity façade. Python then builds up ink, geometry and gold. To reproduce the artwork, see the <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">software requirements and instructions</a>.</p>
+        <section class="audio-guide" id="audio-guide" aria-label="Audio walkthrough">
+          <div class="audio-guide-head">
+            <span class="audio-guide-title">Audio Walkthrough <span class="audio-guide-badge">2:37 · 3 chapters</span></span>
+            <span class="audio-guide-meta" id="audio-resume-note">Spoken overview · English</span>
+          </div>
+          <audio id="audio-guide-el" controls preload="none" src="assets/sumi-cosmos-audio.mp3">
+            Your browser does not support HTML audio playback.
+          </audio>
+          <div class="audio-controls-row">
+            <button type="button" class="pill-btn" id="audio-back-15">-15s</button>
+            <button type="button" class="pill-btn" id="audio-fwd-30">+30s</button>
+            <button type="button" class="pill-btn" id="audio-speed-btn" aria-label="Playback speed">Speed: 1x</button>
+          </div>
+          <div class="audio-chapters" role="group" aria-label="Audio chapters">
+            <button type="button" class="audio-ch-btn is-active" data-audio-start="0"><span class="audio-ch-time">0:00</span>Why split 3D lighting from 2D ink compositing</button>
+            <button type="button" class="audio-ch-btn" data-audio-start="56.37"><span class="audio-ch-time">0:56</span>What each rendering pass contributes</button>
+            <button type="button" class="audio-ch-btn" data-audio-start="119.25"><span class="audio-ch-time">1:59</span>How to inspect differences in the viewer</button>
+          </div>
+          <details class="audio-transcript">
+            <summary>
+              <span>Full Spoken Transcript</span>
+              <span aria-hidden="true">&#9662;</span>
+            </summary>
+            <div class="audio-transcript-body">
+              <div>
+                <h3>0:00 · Why split 3D lighting from 2D ink compositing</h3>
+                <p>Rendering a painterly ink illustration directly inside a 3D engine is slow and rigid. Every time you want to tune brush dryness, paper grain, or wash contrast, you would have to re-render the whole scene. Sumi-Cosmos separates geometry from style across two deterministic stages. Stage one runs headless Blender Cycles to export six sixteen-bit orthographic geometry passes of a Sagrada Familia inspired facade: lighting, normals, depth, ambient occlusion, and object masks. Once those passes are on disk, stage two paints every ink bloom, dry-brush stroke, and geometric overlay in Python with Cairo, NumPy, and SciPy, letting you iterate on the final artwork in seconds without touching Blender again.</p>
+              </div>
+              <div>
+                <h3>0:56 · What each rendering pass contributes to the final frame</h3>
+                <p>The viewer traces four milestones from raw relief to 4K poster. Pass one is the Blender structural relief, establishing five slotted spires, three parabolic portals, and sculpted stone depth. Pass two adds sumi-e ink and cosmos: wet-on-wet cauliflower blooms, pale S-curve clouds, splattered ink stars, Sobel-driven dry-brush outlines, and axe-cut texture strokes steered by the 3D surface normals. Pass three layers crisp geometry and light over the ink: hyperboloid spire lattices, Kepler's nested Platonic crowns, Metatron's Cube, and a four-spike molten gold singularity at the base. Pass four runs the final compositor, unifying bilateral symmetry, paper fiber texture, warm parchment-to-blue-black toning, and one deliberate asymmetry: the carved vermilion hanko seal.</p>
+              </div>
+              <div>
+                <h3>1:59 · How to inspect the differences in the viewer</h3>
+                <p>Pick any pair of render passes in the controls beside the slider, then drag the divider or press the left and right arrow keys to scrub the transition. Hover over the canvas to drive the four synchronized magnified loupes, which show exact pixel crops and mean RGB differences between adjacent passes. Click the artwork or choose a landmark like Crown, Archivolts, Gold Singularity, or Vermilion Seal to pin the reticle while comparing layers, or open the 4K lightbox to zoom straight into the brushwork.</p>
+              </div>
+            </div>
+          </details>
+        </section>
 
         <div class="stage-cards">
           <article class="stage-card">
@@ -1921,8 +1482,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="section-index">03 / LIGHTBOX MACRO GALLERY</p>
-            <h2 id="gallery-heading" class="section-title">Native 4K Artwork &amp; Macro Studies</h2>
+            <p class="section-index">Gallery</p>
+            <h2 id="gallery-heading" class="section-title">The finished artwork and two details</h2>
           </div>
           <p class="section-hint">Click any image for fullscreen zoom (wheel or click to magnify, drag to pan, <code>←</code>/<code>→</code>/<code>Esc</code>).</p>
         </div>
@@ -1977,34 +1538,13 @@
     </section>
   </main>
 
-<!-- lvh-ecosystem-footer:start -->
-<section class="lvh-eco-footer" aria-label="Site directory" data-lvh-nav-version="2026-12-13.2" data-lvh-active="none">
-  <div class="lvh-eco-footer-inner">
-    <div class="lvh-eco-footer-head">
-      <a class="lvh-eco-footer-brand" href="https://lennertvhoy.github.io/">Across lennertvhoy.github.io</a>
-      <div class="lvh-eco-footer-quick">
-        <a href="https://lennertvhoy.github.io/">Home</a>
-        <a href="https://lennertvhoy.github.io/governing-ai-agents/">Governing AI Agents</a>
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/diagnostics/">Diagnose a Problem</a>
-        <a href="https://github.com/lennertvhoy">GitHub</a>
-      </div>
-    </div>
-    <div class="lvh-eco-footer-grid">
-      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/"><span class="lvh-eco-ftitle">Guides</span><span class="lvh-eco-fdesc">AI agents, Linux, troubleshooting &amp; teaching</span></a>
-      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/Lenny_Guides/interactive/"><span class="lvh-eco-ftitle">Interactive Labs</span><span class="lvh-eco-fdesc">4 browser-native engineering simulators</span></a>
-      <a class="lvh-eco-fitem" href="https://lennertvhoy.github.io/#tools"><span class="lvh-eco-ftitle">Tools</span><span class="lvh-eco-fdesc">Open-source templates, Linux utilities &amp; local tools</span></a>
-    </div>
-  </div>
-</section>
-<!-- lvh-ecosystem-footer:end -->
-
   <footer class="site-footer">
     <div class="container footer-inner">
       <span><code>sumi-cosmos</code> · MIT License · Lennert Van Hoyweghen</span>
       <div class="footer-links">
-        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Interactive Labs</a>
-        <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">Pipeline Notes</a>
-        <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">GitHub Source</a>
+        <a href="https://lennertvhoy.github.io/Lenny_Guides/interactive/">Explore more labs</a>
+        <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">How to reproduce the artwork</a>
+        <a href="https://github.com/lennertvhoy/sumi-cosmos" rel="noopener noreferrer">Source on GitHub</a>
       </div>
     </div>
   </footer>

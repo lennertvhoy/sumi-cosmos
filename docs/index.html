@@ -13,7 +13,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="sumi-cosmos: Visual Pass Breakdown &amp; Lightbox Explorer">
-  <meta property="og:description" content="Scrub across 4 progressive render passes from 2 execution steps: Blender 3D relief passes transformed by a Python Japanese ink-wash (sumi-e), sacred geometry, and molten gold compositor.">
+  <meta property="og:description" content="Compare four views of the Sagrada Família. Blender shapes the stone and Python adds Japanese ink washes, geometry and gold.">
   <meta property="og:url" content="https://lennertvhoy.github.io/sumi-cosmos/">
   <meta property="og:image" content="https://lennertvhoy.github.io/sumi-cosmos/assets/og-sumi-cosmos.png">
   <meta property="og:image:width" content="1200">
@@ -203,6 +203,8 @@
       gap: 0.85rem;
       max-width: 780px;
     }
+    .audio-guide > p { margin: 0; }
+    .audio-guide summary, .insp-legend summary { cursor: pointer; color: var(--accent); }
     .audio-guide-head {
       display: flex;
       flex-wrap: wrap;
@@ -387,7 +389,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
     }
 
     .comp-after {
@@ -1199,14 +1201,14 @@
     <section id="top" class="hero">
       <div class="container">
         <div class="project-name">
-          <p>Sumi Cosmos · Archived</p>
+          <p>Sumi Cosmos · Archived visual computing example</p>
           <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to Light (Paper) theme" aria-pressed="false">
             <span class="theme-dot" aria-hidden="true"></span>
             <span class="theme-label">Light (Paper)</span>
           </button>
         </div>
         <h1>The Sagrada Família in ink and gold</h1>
-        <p class="hero-lead">Watch the spires as you drag the divider. Blender shapes the stone and Python adds Japanese ink washes, geometry and gold. Compare all four stages in your browser without installing anything.</p>
+        <p class="hero-lead">Explore how an artist builds a picture in four stages. Drag the divider over the spires to compare the stone with the finished ink painting. This optional exercise works in a phone or desktop browser without an account or installation.</p>
         <nav class="top-nav" aria-label="On this page">
           <a href="#comparator-section">Compare</a>
           <a href="#stages">Four stages</a>
@@ -1222,7 +1224,7 @@
           <div>
             <h2 id="comparator-heading" class="section-title">What changes between stages?</h2>
           </div>
-          <p class="section-hint">Choose two stages. Drag the divider or focus it and press <code>←</code> or <code>→</code>.</p>
+          <p class="section-hint">The artist wants to remove the red seal and keep the stone. Which stage would you change first? Choose 03 and 04. Drag the divider across the bottom right or focus it and press <code>←</code> or <code>→</code>.</p>
         </div>
 
         <div class="studio-grid">
@@ -1288,15 +1290,15 @@
             <div class="panel" id="inspector-panel">
               <div class="inspector-head">
                 <p class="panel-label">How did the colour change at this spot?</p>
-                <span class="insp-coords" id="insp-coords" aria-live="polite">x=600, y=1664 (50.0%, 78.0%)</span>
+                <span class="insp-coords" id="insp-coords" aria-live="polite">x=600, y=1663 (50.0%, 78.0%)</span>
               </div>
-              <p class="insp-legend">Move over the image or select a landmark. The bars show the average change in red, green and blue (<code>|ΔRGB|</code>) across a 28 × 28 pixel square. The value marked <code>px</code> measures the centre pixel alone. Both range from 0 to 255.</p>
+              <p class="insp-legend">Select a landmark or point to a spot. Each swatch gives its red, green and blue (RGB) values in a 1200 × 2133 preview. <code>px</code> averages the absolute differences in those three channels at the crosshairs, normally the centre pixel. <code>Δ</code> averages the same measure over the 28 × 28 square. Both run from 0 to 255. A full bar means a patch average of 255.</p>
               <div class="insp-toolbar">
                 <button type="button" class="pill-btn" id="insp-lock-btn" aria-pressed="false">Following Cursor (Click to Pin)</button>
                 <button type="button" class="pill-btn" data-landmark="0.50,0.25" aria-pressed="false">Crown</button>
-                <button type="button" class="pill-btn" data-landmark="0.50,0.56" aria-pressed="false">Archivolts (Portal Arches)</button>
-                <button type="button" class="pill-btn" data-landmark="0.50,0.78" aria-pressed="false">Gold Singularity</button>
-                <button type="button" class="pill-btn" data-landmark="0.84,0.87" aria-pressed="false">Vermilion Seal</button>
+                <button type="button" class="pill-btn" data-landmark="0.50,0.665" aria-pressed="false">Archivolts (Portal Arches)</button>
+                <button type="button" class="pill-btn" data-landmark="0.50,0.963" aria-pressed="false">Gold Singularity</button>
+                <button type="button" class="pill-btn" data-landmark="0.852,0.935" aria-pressed="false">Vermilion Seal</button>
               </div>
               <div class="loupe-grid">
                 <div class="loupe-card" data-loupe-card="0">
@@ -1342,7 +1344,12 @@
                   <span class="delta-val" id="delta-val-pair">—</span>
                 </div>
               </div>
-              <p class="insp-status" id="insp-status">Hover the pass viewer to inspect live 4× crops and 28×28 patch mean |ΔRGB|; click to pin coordinate.</p>
+              <p class="insp-status" id="insp-status">Select a spot to pin the four magnified views.</p>
+              <details class="insp-legend">
+                <summary>Check your answer with Vermilion Seal</summary>
+                <p>Choose <strong>Vermilion Seal</strong> and compare 03 with 04. The red stamp appears only in 04. Leave the stone and lighting alone and skip the stamp when combining the layers in 04.</p>
+                <p>The crosshairs fall in a dark cut in the stamp. Compare the nearly black swatches with the red pixels around the crosshairs. The change is about 4 at that spot and 47 across the square. One white pixel in an otherwise black square would do the opposite. Against an all-black square it gives 255 at that pixel and just 255 ÷ 784 ≈ 0.33 across the patch.</p>
+              </details>
             </div>
 
             <div class="pair-grid">
@@ -1380,12 +1387,18 @@
           <p class="section-hint">Open an image to zoom in, or load it in the slider to compare it with another stage.</p>
         </div>
 
-        <p class="hero-lead">Each pass is a version of the image. Blender first renders the shape and lighting of the Nativity façade. Python then builds up ink, geometry and gold. To reproduce the artwork, see the <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">software requirements and instructions</a>.</p>
+        <p class="hero-lead">Blender calculates the shape and lighting of the Nativity façade. Python draws the ink and gold and combines them with the paper texture. Compare the portal arches in 01 and 02 to see the dry brush outlines. To reproduce the artwork, see the <a href="https://github.com/lennertvhoy/sumi-cosmos#readme">software requirements and instructions</a>.</p>
         <section class="audio-guide" id="audio-guide" aria-label="Audio walkthrough">
           <div class="audio-guide-head">
             <span class="audio-guide-title">Audio Walkthrough <span class="audio-guide-badge">2:37 · 3 chapters</span></span>
             <span class="audio-guide-meta" id="audio-resume-note">Spoken overview · English</span>
           </div>
+          <p><strong>Pause at 0:56.</strong> Imagine a request for a darker ink wash and coarser paper grain. Which of the six source images can you keep? Which of the four views would you revise?</p>
+          <details>
+            <summary>Check what needs another render</summary>
+            <p>Keep all six Blender images, including the lighting. They record light, surface direction, depth, shading in recesses and two masks that identify parts of the stone. Revise the wash in 02 and the paper grain in 04, then combine the layers again in Python. Moving a spire would change the stone and its shadows, so that edit starts in Blender.</p>
+          </details>
+          <p><strong>Viewing note for 0:56 and 1:59.</strong> The four views show milestones. View 03 isolates geometry and gold against a dark background. The ink from 02 returns in 04, so a change between 02 and 03 can also be ink disappearing. The <a href="#inspector-panel">inspector</a> samples the web previews. Open the gallery for the full 4K image.</p>
           <audio id="audio-guide-el" controls preload="none" src="assets/sumi-cosmos-audio.mp3">
             Your browser does not support HTML audio playback.
           </audio>
@@ -1404,6 +1417,7 @@
               <span>Full Spoken Transcript</span>
               <span aria-hidden="true">&#9662;</span>
             </summary>
+            <p><strong>Transcript note.</strong> Six Blender inputs feed the four views. At 0:56 the narrator describes how the layers combine, while the 03 preview shows the gold and geometry separately. The crops at 1:59 use preview pixels.</p>
             <div class="audio-transcript-body">
               <div>
                 <h3>0:00 · Why split 3D lighting from 2D ink compositing</h3>

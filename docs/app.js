@@ -118,8 +118,6 @@
   // Synchronized coordinate inspector state
   var PASS_FULL_W = 1200;
   var PASS_FULL_H = 2133;
-  var BUF_W = 600;
-  var BUF_H = 1066;
   var PATCH_SIZE = 28; // 28x28 source px -> 112x112 loupe (4x)
   var inspectU = 0.5;
   var inspectV = 0.78;
@@ -288,7 +286,11 @@
     });
   }
 
-  function computePatchDelta(dataA, dataB) {
+  function patchIndex(x, y) {
+    return (y * PATCH_SIZE + x) * 4;
+  }
+
+  function computePatchDelta(dataA, dataB, sampleIndex) {
     if (!dataA || !dataB || dataA.length !== dataB.length || !dataA.length) return null;
     var sum = 0;
     var pxCount = dataA.length / 4;
@@ -296,7 +298,8 @@
       sum += Math.abs(dataA[i] - dataB[i]) + Math.abs(dataA[i + 1] - dataB[i + 1]) + Math.abs(dataA[i + 2] - dataB[i + 2]);
     }
     var meanAbs = sum / (3 * pxCount);
-    var mid = Math.floor(pxCount / 2) * 4;
+    var half = Math.floor(PATCH_SIZE / 2);
+    var mid = sampleIndex == null ? patchIndex(half, half) : sampleIndex;
     var centerAbs =
       (Math.abs(dataA[mid] - dataB[mid]) +
         Math.abs(dataA[mid + 1] - dataB[mid + 1]) +
@@ -317,11 +320,9 @@
       if (val) val.textContent = "—";
       return;
     }
-    // Scale bar visually so 0..128 ΔRGB spans 0..100% (high-contrast stages saturate nicely).
-    var barPct = clamp((delta.meanAbs / 128) * 100, 1, 100);
-    if (bar) bar.style.width = barPct.toFixed(1) + "%";
+    if (bar) bar.style.width = delta.pct.toFixed(2) + "%";
     if (val) {
-      val.textContent = "Δ " + delta.meanAbs.toFixed(1) + " (" + delta.pct.toFixed(1) + "%) · px " + delta.centerAbs.toFixed(0);
+      val.textContent = "Δ " + delta.meanAbs.toFixed(2) + " (" + delta.pct.toFixed(2) + "%) · px " + delta.centerAbs.toFixed(2);
     }
   }
 
@@ -332,8 +333,8 @@
       reticle.style.top = (inspectV * 100).toFixed(2) + "%";
     }
 
-    var fullX = Math.round(inspectU * (PASS_FULL_W - 1));
-    var fullY = Math.round(inspectV * (PASS_FULL_H - 1));
+    var fullX = Math.min(Math.floor(inspectU * PASS_FULL_W), PASS_FULL_W - 1);
+    var fullY = Math.min(Math.floor(inspectV * PASS_FULL_H), PASS_FULL_H - 1);
     var coordsEl = $("insp-coords");
     if (coordsEl) {
       coordsEl.textContent =
@@ -346,8 +347,10 @@
     }
 
     var half = Math.floor(PATCH_SIZE / 2);
-    var sx = clamp(Math.round(inspectU * (BUF_W - 1)) - half, 0, BUF_W - PATCH_SIZE);
-    var sy = clamp(Math.round(inspectV * (BUF_H - 1)) - half, 0, BUF_H - PATCH_SIZE);
+    // At an edge, shift the crop into the image but keep sampling the indicated pixel.
+    var sx = clamp(fullX - half, 0, PASS_FULL_W - PATCH_SIZE);
+    var sy = clamp(fullY - half, 0, PASS_FULL_H - PATCH_SIZE);
+    var centerIdx = patchIndex(fullX - sx, fullY - sy);
     var patches = [null, null, null, null];
     var anyUnreadable = false;
     var readyCount = 0;
@@ -381,10 +384,9 @@
         if (lctx) {
           lctx.imageSmoothingEnabled = false;
           lctx.clearRect(0, 0, loupe.width, loupe.height);
-          lctx.drawImage(buf.canvas, sx, sy, PATCH_SIZE, PATCH_SIZE, 0, 0, loupe.width, loupe.height);
-          // Draw hairline center pixel reticle
-          var midX = Math.floor(loupe.width / 2) + 0.5;
-          var midY = Math.floor(loupe.height / 2) + 0.5;
+          lctx.drawImage(buf.img, sx, sy, PATCH_SIZE, PATCH_SIZE, 0, 0, loupe.width, loupe.height);
+          var midX = Math.floor((fullX - sx + 0.5) * loupe.width / PATCH_SIZE) + 0.5;
+          var midY = Math.floor((fullY - sy + 0.5) * loupe.height / PATCH_SIZE) + 0.5;
           lctx.strokeStyle = "rgba(217, 164, 65, 0.85)";
           lctx.lineWidth = 1;
           lctx.beginPath();
@@ -398,9 +400,9 @@
 
       if (buf.readable) {
         try {
-          var imgData = buf.ctx.getImageData(sx, sy, PATCH_SIZE, PATCH_SIZE).data;
+          buf.ctx.drawImage(buf.img, sx, sy, PATCH_SIZE, PATCH_SIZE, 0, 0, PATCH_SIZE, PATCH_SIZE);
+          var imgData = buf.ctx.getImageData(0, 0, PATCH_SIZE, PATCH_SIZE).data;
           patches[i] = imgData;
-          var centerIdx = (half * PATCH_SIZE + half) * 4;
           var r = imgData[centerIdx];
           var g = imgData[centerIdx + 1];
           var b = imgData[centerIdx + 2];
@@ -420,21 +422,21 @@
       }
     }
 
-    updateDeltaRow("delta-bar-01", "delta-val-01", computePatchDelta(patches[0], patches[1]));
-    updateDeltaRow("delta-bar-12", "delta-val-12", computePatchDelta(patches[1], patches[2]));
-    updateDeltaRow("delta-bar-23", "delta-val-23", computePatchDelta(patches[2], patches[3]));
-    updateDeltaRow("delta-bar-pair", "delta-val-pair", computePatchDelta(patches[leftIndex], patches[rightIndex]));
+    updateDeltaRow("delta-bar-01", "delta-val-01", computePatchDelta(patches[0], patches[1], centerIdx));
+    updateDeltaRow("delta-bar-12", "delta-val-12", computePatchDelta(patches[1], patches[2], centerIdx));
+    updateDeltaRow("delta-bar-23", "delta-val-23", computePatchDelta(patches[2], patches[3], centerIdx));
+    updateDeltaRow("delta-bar-pair", "delta-val-pair", computePatchDelta(patches[leftIndex], patches[rightIndex], centerIdx));
 
     var statusEl = $("insp-status");
     if (statusEl) {
       if (anyUnreadable) {
         statusEl.textContent =
-          "Magnified 4× crops active; serve over HTTP/GitHub Pages for offscreen pixel |ΔRGB| readback.";
+          "Crops only. Open the hosted page to read pixel values.";
       } else if (readyCount < PASSES.length) {
         statusEl.textContent = "Loading aligned pass buffers (" + readyCount + "/" + PASSES.length + ")…";
       } else {
         statusEl.textContent =
-          "4× synchronized loupes · 28×28 patch mean |ΔRGB| (0–255) & center pixel Δ · click image to pin/re-pin.";
+          "4× magnification · Select a spot on the image to pin it. Near an edge the square shifts, but the crosshairs stay on your pixel.";
       }
     }
   }
@@ -449,28 +451,10 @@
         img.decoding = "async";
         img.onload = function () {
           var c = document.createElement("canvas");
-          c.width = BUF_W;
-          c.height = BUF_H;
+          // Copy only the requested source pixels. Resizing the whole pass blends neighbours.
+          c.width = c.height = PATCH_SIZE;
           var ctx = c.getContext("2d", { willReadFrequently: true });
-          var readable = false;
-          if (ctx) {
-            ctx.drawImage(img, 0, 0, BUF_W, BUF_H);
-            try {
-              ctx.getImageData(0, 0, 1, 1);
-              readable = true;
-            } catch (err) {
-              readable = false;
-            }
-          }
-          passBuffers[idx] = {
-            img: img,
-            canvas: c,
-            ctx: ctx,
-            width: BUF_W,
-            height: BUF_H,
-            ready: true,
-            readable: readable
-          };
+          passBuffers[idx] = { img: img, ctx: ctx, ready: true, readable: !!ctx };
           scheduleInspect();
         };
         img.src = PASSES[idx].src;
@@ -505,15 +489,17 @@
     var handle = $("comp-handle");
     if (!stage || !handle) return;
 
+    // The frame has a border. Its inner image defines the pixel grid.
+    var image = $("comp-img-before");
     function updateFromPointer(clientX) {
-      var rect = stage.getBoundingClientRect();
+      var rect = image.getBoundingClientRect();
       if (rect.width <= 0) return;
       var pct = ((clientX - rect.left) / rect.width) * 100;
       applySplit(pct);
     }
 
     function pointerToUV(clientX, clientY) {
-      var rect = stage.getBoundingClientRect();
+      var rect = image.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return null;
       return {
         u: clamp((clientX - rect.left) / rect.width, 0, 1),

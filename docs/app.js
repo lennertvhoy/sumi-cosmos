@@ -152,9 +152,8 @@
       var cur = document.documentElement.getAttribute("data-theme") || "dark";
       var isLight = cur === "light";
       var label = btn.querySelector(".theme-label");
-      if (label) label.textContent = isLight ? "Dark (Ink)" : "Light (Paper)";
-      btn.setAttribute("aria-pressed", isLight ? "true" : "false");
-      btn.setAttribute("aria-label", isLight ? "Switch to Dark (Ink) theme" : "Switch to Light (Paper) theme");
+      if (label) label.textContent = isLight ? "Dark" : "Light";
+      btn.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to light theme");
     }
     syncLabel();
     btn.addEventListener("click", function () {
@@ -180,6 +179,8 @@
     if (handle) {
       handle.style.left = splitPct.toFixed(2) + "%";
       handle.setAttribute("aria-valuenow", String(Math.round(splitPct)));
+      handle.setAttribute("aria-valuetext", PASSES[leftIndex].short + " " + Math.round(splitPct) +
+        "% left, " + PASSES[rightIndex].short + " " + (100 - Math.round(splitPct)) + "% right");
     }
     if (readout) {
       readout.textContent = Math.round(splitPct) + "%";
@@ -203,8 +204,10 @@
 
     var badgeL = $("comp-badge-left");
     var badgeR = $("comp-badge-right");
-    if (badgeL) badgeL.textContent = "BEFORE · " + left.short;
-    if (badgeR) badgeR.textContent = "AFTER · " + right.short;
+    if (badgeL) badgeL.textContent = left.short;
+    if (badgeR) badgeR.textContent = right.short;
+
+    applySplit(splitPct);
 
     // Update metadata panels
     var metaL = $("meta-before");
@@ -257,7 +260,7 @@
     var btn = $("insp-lock-btn");
     if (btn) {
       btn.setAttribute("aria-pressed", inspectLocked ? "true" : "false");
-      btn.textContent = inspectLocked ? "Pinned (Click to Follow Cursor)" : "Following Cursor (Click to Pin)";
+      btn.textContent = inspectLocked ? "Unpin spot" : "Pin spot";
     }
     var reticle = $("comp-reticle");
     if (reticle) {
@@ -363,8 +366,8 @@
       if (card) card.classList.toggle("is-active", isL || isR);
       if (roleEl) {
         if (isL && isR) roleEl.textContent = "L/R";
-        else if (isL) roleEl.textContent = "BEFORE";
-        else if (isR) roleEl.textContent = "AFTER";
+        else if (isL) roleEl.textContent = "Left";
+        else if (isR) roleEl.textContent = "Right";
         else roleEl.textContent = "";
       }
 
@@ -425,7 +428,20 @@
     updateDeltaRow("delta-bar-01", "delta-val-01", computePatchDelta(patches[0], patches[1], centerIdx));
     updateDeltaRow("delta-bar-12", "delta-val-12", computePatchDelta(patches[1], patches[2], centerIdx));
     updateDeltaRow("delta-bar-23", "delta-val-23", computePatchDelta(patches[2], patches[3], centerIdx));
-    updateDeltaRow("delta-bar-pair", "delta-val-pair", computePatchDelta(patches[leftIndex], patches[rightIndex], centerIdx));
+    var pair = computePatchDelta(patches[leftIndex], patches[rightIndex], centerIdx);
+    updateDeltaRow("delta-bar-pair", "delta-val-pair", pair);
+    var note = $("comparison-note");
+    // Only announce a deliberate selection, never a stream of cursor moves.
+    var message = "";
+    if (leftIndex === rightIndex) {
+      message = "Both sides show the same image. Choose a different stage to see a change.";
+    } else if (inspectLocked && pair) {
+      message = "Pinned at " + fullX + ", " + fullY + ". " + PASSES[leftIndex].id + " to " + PASSES[rightIndex].id +
+        " differs by " + pair.centerAbs.toFixed(2) + " at the crosshairs and " + pair.meanAbs.toFixed(2) +
+        " across the square. " + (pair.meanAbs === 0 ? "The two crops are identical." :
+          "Look at the crops to see what changed. The numbers measure colour differences alone.");
+    }
+    if (note.textContent !== message) note.textContent = message;
 
     var statusEl = $("insp-status");
     if (statusEl) {
@@ -436,7 +452,7 @@
         statusEl.textContent = "Loading aligned pass buffers (" + readyCount + "/" + PASSES.length + ")…";
       } else {
         statusEl.textContent =
-          "4× magnification · Select a spot on the image to pin it. Near an edge the square shifts, but the crosshairs stay on your pixel.";
+          "Each source pixel fills 4 × 4 pixels in the magnified image before it scales to your screen. Near an edge the square shifts, but the crosshairs stay on your pixel.";
       }
     }
   }
@@ -467,6 +483,20 @@
         inspectLocked = !inspectLocked;
         if (!inspectLocked) setActiveLandmark(null);
         updateLockButton();
+        scheduleInspect();
+      });
+      lockBtn.addEventListener("keydown", function (e) {
+        var dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
+        var dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp");
+        if (!dx && !dy) return;
+        e.preventDefault();
+        var step = e.shiftKey ? 10 : 1;
+        var x = clamp(Math.min(Math.floor(inspectU * PASS_FULL_W), PASS_FULL_W - 1) + dx * step, 0, PASS_FULL_W - 1);
+        var y = clamp(Math.min(Math.floor(inspectV * PASS_FULL_H), PASS_FULL_H - 1) + dy * step, 0, PASS_FULL_H - 1);
+        inspectLocked = true;
+        setActiveLandmark(null);
+        updateLockButton();
+        setInspectCoord((x + 0.5) / PASS_FULL_W, (y + 0.5) / PASS_FULL_H);
       });
     }
 
@@ -489,7 +519,17 @@
     var handle = $("comp-handle");
     if (!stage || !handle) return;
 
-    // The frame has a border. Its inner image defines the pixel grid.
+    document.querySelectorAll("[data-split]").forEach(function (btn) {
+      btn.addEventListener("click", function () { applySplit(Number(btn.dataset.split)); });
+    });
+    $("find-seal").addEventListener("click", function () {
+      document.querySelector('[data-preset="2-3"]').click();
+      document.querySelector('[data-landmark="0.852,0.935"]').click();
+      applySplit(75);
+      focusComparison();
+    });
+
+    // The image itself defines the pixel grid.
     var image = $("comp-img-before");
     function updateFromPointer(clientX) {
       var rect = image.getBoundingClientRect();
@@ -508,21 +548,19 @@
     }
 
     stage.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (!e.isPrimary || e.button !== 0) return;
       isDragging = true;
       didDrag = false;
       downX = e.clientX;
       downY = e.clientY;
       stage.setPointerCapture(e.pointerId);
-      if (e.target === handle) {
-        didDrag = true;
-        updateFromPointer(e.clientX);
-      }
+      if (e.target === handle) handle.focus({ preventScroll: true });
     });
 
     stage.addEventListener("pointermove", function (e) {
+      if (!e.isPrimary) return;
       if (isDragging) {
-        if (!didDrag && Math.hypot(e.clientX - downX, e.clientY - downY) > 4) {
+        if (!didDrag && Math.abs(e.clientX - downX) > 4 && Math.abs(e.clientX - downX) >= Math.abs(e.clientY - downY)) {
           didDrag = true;
         }
         if (didDrag) {
@@ -530,15 +568,15 @@
           return;
         }
       }
-      if (!inspectLocked) {
+      if (!inspectLocked && e.pointerType !== "touch") {
         var uv = pointerToUV(e.clientX, e.clientY);
         if (uv) setInspectCoord(uv.u, uv.v);
       }
     });
 
     function stopDrag(e) {
-      if (!isDragging) return;
-      var wasClick = !didDrag;
+      if (!isDragging || !e.isPrimary) return;
+      var wasClick = e.type === "pointerup" && !didDrag && Math.hypot(e.clientX - downX, e.clientY - downY) <= 5;
       isDragging = false;
       didDrag = false;
       try {
@@ -560,10 +598,10 @@
 
     handle.addEventListener("keydown", function (e) {
       var step = e.shiftKey ? 10 : 2;
-      if (e.key === "ArrowLeft") {
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
         applySplit(splitPct - step);
-      } else if (e.key === "ArrowRight") {
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
         applySplit(splitPct + step);
       } else if (e.key === "Home") {
@@ -631,12 +669,21 @@
     applySplit(50);
   }
 
+  function focusComparison() {
+    $("comp-handle").focus({ preventScroll: true });
+    $("comp-stage").scrollIntoView({ block: "center" });
+  }
+
   // ---- Lightbox ----
   function applyLightboxTransform() {
     var img = $("lb-image");
     var stage = $("lb-stage");
     var zoomLabel = $("lb-zoom-readout");
     if (!img) return;
+    var maxX = Math.max(0, (img.offsetWidth * lbZoom - stage.clientWidth) / 2);
+    var maxY = Math.max(0, (img.offsetHeight * lbZoom - stage.clientHeight) / 2);
+    lbPanX = clamp(lbPanX, -maxX, maxX);
+    lbPanY = clamp(lbPanY, -maxY, maxY);
     img.style.transform =
       "translate(" + lbPanX.toFixed(1) + "px, " + lbPanY.toFixed(1) + "px) scale(" + lbZoom.toFixed(2) + ")";
     if (stage) {
@@ -671,6 +718,7 @@
     if (caption) caption.textContent = item.caption;
     if (counter) counter.textContent = lbIndex + 1 + " / " + GALLERY.length;
     resetLightboxZoom();
+    $("lightbox").querySelector(".lb-foot").scrollTop = 0;
   }
 
   function openLightbox(index) {
@@ -679,6 +727,7 @@
     lastFocused = document.activeElement;
     showLightboxItem(index);
     modal.hidden = false;
+    document.querySelectorAll("body > :is(main, nav, footer, .skip-link)").forEach(function (el) { el.inert = true; });
     document.body.style.overflow = "hidden";
     var closeBtn = $("lb-close");
     if (closeBtn) closeBtn.focus();
@@ -698,6 +747,7 @@
     var modal = $("lightbox");
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    document.querySelectorAll("body > :is(main, nav, footer, .skip-link)").forEach(function (el) { el.inert = false; });
     document.body.style.overflow = "";
     resetLightboxZoom();
     if (lastFocused && typeof lastFocused.focus === "function") {
@@ -723,8 +773,8 @@
           leftIndex = idx === 0 ? 3 : 0;
         }
         renderComparator();
-        var el = $("comparator-section");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        applySplit(50);
+        focusComparison();
       });
     }
 
@@ -773,6 +823,11 @@
 
     if (lbImg) {
       var movedSinceDown = false;
+      lbImg.addEventListener("load", applyLightboxTransform);
+      window.addEventListener("resize", function () {
+        if (!modal.hidden) applyLightboxTransform();
+      });
+      lbImg.addEventListener("pointercancel", function () { lbPanning = false; });
       lbImg.addEventListener("pointerdown", function (e) {
         if (lbZoom <= 1.01) return;
         e.preventDefault();
@@ -786,8 +841,8 @@
       lbImg.addEventListener("pointermove", function (e) {
         if (!lbPanning) return;
         movedSinceDown = true;
-        lbPanX = clamp(e.clientX - lbStartX, -900, 900);
-        lbPanY = clamp(e.clientY - lbStartY, -1200, 1200);
+        lbPanX = e.clientX - lbStartX;
+        lbPanY = e.clientY - lbStartY;
         applyLightboxTransform();
       });
 
@@ -827,7 +882,26 @@
     document.addEventListener("keydown", function (e) {
       var m = $("lightbox");
       if (!m || m.hidden) return;
-      if (e.key === "Escape") {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Tab") {
+        var first = $("lb-zoom-out");
+        // Long captions can overflow the available space on small screens.
+        var foot = m.querySelector(".lb-foot");
+        var scrollable = foot.scrollHeight > foot.clientHeight;
+        foot.tabIndex = scrollable ? 0 : -1;
+        var last = scrollable ? foot : $("lb-next");
+        if (document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      } else if (e.shiftKey && lbZoom > 1 && e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        if (e.key === "ArrowLeft") lbPanX += 60;
+        if (e.key === "ArrowRight") lbPanX -= 60;
+        if (e.key === "ArrowUp") lbPanY += 60;
+        if (e.key === "ArrowDown") lbPanY -= 60;
+        applyLightboxTransform();
+      } else if (e.key === "Escape") {
         e.preventDefault();
         closeLightbox();
       } else if (e.key === "ArrowLeft") {
@@ -882,9 +956,11 @@
       }
       for (var j = 0; j < chBtns.length; j++) {
         chBtns[j].classList.toggle("is-active", j === activeIdx);
+        chBtns[j].setAttribute("aria-current", j === activeIdx ? "true" : "false");
       }
     }
 
+    syncChapters();
     var savedTime = 0;
     try {
       var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
